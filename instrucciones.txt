@@ -1,0 +1,1 @@
+Vamos a crear una app para llevar el registro de mis lecturas, siguiendo la propuesta de diseño y mockeando la app con los datos del csv.
