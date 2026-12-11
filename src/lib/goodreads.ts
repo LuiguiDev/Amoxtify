@@ -58,6 +58,7 @@ function toBook(row: Row): Book {
     author: authorName(row.Author),
     isbn: isbn(row.ISBN),
     isbn13: isbn(row.ISBN13),
+    coverId: null,
     rating: rating(row['My Rating']),
     pages: positiveInt(row['Number of Pages']),
     dateRead: date(row['Date Read']),

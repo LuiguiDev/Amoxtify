@@ -7,6 +7,7 @@ export interface Book {
   author: string
   isbn: string | null
   isbn13: string | null
+  coverId: number | null
   rating: number | null
   pages: number | null
   dateRead: string | null
@@ -17,6 +18,13 @@ export interface Book {
 
 export interface LibraryBook extends Book {
   currentPage: number
+}
+
+export type BookDraft = Pick<Book, 'id' | 'title' | 'author' | 'isbn' | 'isbn13' | 'coverId' | 'pages'>
+
+export interface BookCandidate extends Omit<BookDraft, 'id'> {
+  key: string
+  year: number | null
 }
 
 export interface BookOverride {

@@ -1,39 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { BookCard } from '../components/BookCard'
 import { ProgressModal } from '../components/ProgressModal'
 import { coverColorsFor } from '../lib/covers'
 import { countLabel } from '../lib/format'
-import { currentlyReading } from '../lib/library'
 import type { LibraryBook } from '../lib/types'
 
 interface Props {
-  books: LibraryBook[]
+  reading: LibraryBook[]
   onUpdateProgress: (id: string, page: number) => void
-  onFinish: (id: string) => () => void
+  onFinish: (book: LibraryBook) => void
+  onAdd: () => void
 }
 
-interface Toast {
-  title: string
-  undo: () => void
-}
-
-export function ReadingScreen({ books, onUpdateProgress, onFinish }: Props) {
-  const reading = useMemo(() => currentlyReading(books), [books])
+export function ReadingScreen({ reading, onUpdateProgress, onFinish, onAdd }: Props) {
   const colors = useMemo(() => coverColorsFor(reading.map((book) => book.id)), [reading])
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
   const editing = reading.find((book) => book.id === editingId)
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), 6000)
-    return () => clearTimeout(timer)
-  }, [toast])
-
-  const finish = (book: LibraryBook) => {
-    setToast({ title: book.shortTitle, undo: onFinish(book.id) })
-    setEditingId(null)
-  }
 
   return (
     <main className="screen">
@@ -50,7 +32,12 @@ export function ReadingScreen({ books, onUpdateProgress, onFinish }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="glass empty">Terminaste todo lo que tenías en curso. Revisa tu resumen en «Mi año».</p>
+        <div className="glass empty">
+          <p>Terminaste todo lo que tenías en curso. Revisa tu resumen en «Estadísticas».</p>
+          <button type="button" className="btn btn--outline" onClick={onAdd}>
+            Añadir lectura
+          </button>
+        </div>
       )}
 
       {editing && (
@@ -62,23 +49,11 @@ export function ReadingScreen({ books, onUpdateProgress, onFinish }: Props) {
             onUpdateProgress(editing.id, page)
             setEditingId(null)
           }}
-          onFinish={() => finish(editing)}
+          onFinish={() => {
+            onFinish(editing)
+            setEditingId(null)
+          }}
         />
-      )}
-
-      {toast && (
-        <div className="glass toast" role="status">
-          <span>Terminaste «{toast.title}»</span>
-          <button
-            type="button"
-            onClick={() => {
-              toast.undo()
-              setToast(null)
-            }}
-          >
-            Deshacer
-          </button>
-        </div>
       )}
     </main>
   )

@@ -2,22 +2,18 @@ import type { Ref } from 'react'
 import { PROFILE, STORY_BRAND } from '../config'
 import { coverColorsFor } from '../lib/covers'
 import { countLabel, formatNumber, formatRating } from '../lib/format'
-import type { YearInBooks } from '../lib/stats'
+import { periodPhrase, periodRange, type ReadingSummary } from '../lib/stats'
+import { AuthorAvatar } from './AuthorAvatar'
 import { BookCover } from './BookCover'
 import { ProgressBar } from './ProgressBar'
 
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter(Boolean)
-  return words.length > 1 ? `${words[0][0]}${words[words.length - 1][0]}` : (words[0]?.[0] ?? '?')
-}
-
 interface Props {
-  stats: YearInBooks
+  summary: ReadingSummary
   ref?: Ref<HTMLDivElement>
 }
 
-export function Story({ stats, ref }: Props) {
-  const { year, books, pages, topAuthor, highlight } = stats
+export function Story({ summary, ref }: Props) {
+  const { books, pages, topAuthor, highlight } = summary
   const covers = books.slice(0, 5)
   const colors = coverColorsFor(covers.map((book) => book.id))
 
@@ -35,7 +31,7 @@ export function Story({ stats, ref }: Props) {
 
       <div className="story-totals">
         <div className="story-books">
-          <p className="story-label">He leído en {year}</p>
+          <p className="story-label">He leído {periodPhrase(summary)}</p>
           <div className="story-count">
             <p className="story-count-number gt gt--blue">{formatNumber(books.length)}</p>
             <p className="story-count-unit">{books.length === 1 ? 'libro' : 'libros'}</p>
@@ -59,9 +55,7 @@ export function Story({ stats, ref }: Props) {
 
       {topAuthor && (
         <div className="glass story-card">
-          <div className="story-portrait" aria-hidden>
-            {initials(topAuthor.name)}
-          </div>
+          <AuthorAvatar key={topAuthor.name} name={topAuthor.name} size="L" className="story-portrait" />
           <div className="story-card-body">
             <p className="story-eyebrow">Autor más leído</p>
             <p className="story-author gt gt--light clamp">{topAuthor.name}</p>
@@ -93,7 +87,7 @@ export function Story({ stats, ref }: Props) {
       )}
 
       <p className="glass story-footer">
-        {STORY_BRAND} · {year} en libros
+        {STORY_BRAND} · {periodRange(summary)} en libros
       </p>
     </div>
   )

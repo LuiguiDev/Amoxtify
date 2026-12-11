@@ -36,7 +36,14 @@ export function coverColorsFor(ids: string[]): Map<string, CoverColors> {
   return colors
 }
 
-export function openLibraryCoverUrl(book: Pick<Book, 'isbn' | 'isbn13'>): string | null {
+export type CoverSize = 'M' | 'L'
+
+export function openLibraryCoverUrl(book: Pick<Book, 'isbn' | 'isbn13' | 'coverId'>, size: CoverSize = 'L'): string | null {
+  if (book.coverId) return `https://covers.openlibrary.org/b/id/${book.coverId}-${size}.jpg`
   const isbn = book.isbn13 ?? book.isbn
-  return isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false` : null
+  return isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-${size}.jpg?default=false` : null
+}
+
+export function openLibraryAuthorPhotoUrl(authorKey: string, size: CoverSize = 'M'): string {
+  return `https://covers.openlibrary.org/a/olid/${authorKey}-${size}.jpg?default=false`
 }

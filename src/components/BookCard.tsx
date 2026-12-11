@@ -17,7 +17,7 @@ export function BookCard({ book, colors, onUpdate }: Props) {
   return (
     <li className="glass card">
       <div className="card-main">
-        <BookCover book={book} colors={colors} size="card" />
+        <BookCover book={book} colors={colors} size="card" photo />
         <div className="card-info">
           <div>
             <h2 className="card-title">{book.shortTitle}</h2>

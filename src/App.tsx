@@ -1,14 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AddBookModal } from './components/AddBookModal'
 import { BottomNav, type Tab } from './components/BottomNav'
+import { Toast, type ToastMessage } from './components/Toast'
 import { useLibrary } from './hooks/useLibrary'
+import { currentlyReading } from './lib/library'
+import type { Book, LibraryBook } from './lib/types'
 import { ReadingScreen } from './screens/ReadingScreen'
-import { StoryScreen } from './screens/StoryScreen'
+import { StatsScreen } from './screens/StatsScreen'
 
-const tabFromHash = (): Tab => (window.location.hash === '#mi-ano' ? 'mi-ano' : 'lecturas')
+const tabFromHash = (): Tab => (window.location.hash === '#estadisticas' ? 'estadisticas' : 'lecturas')
 
 export default function App() {
-  const { books, updateProgress, finishBook } = useLibrary()
+  const { books, updateProgress, finishBook, startReading } = useLibrary()
+  const reading = useMemo(() => currentlyReading(books), [books])
   const [tab, setTab] = useState(tabFromHash)
+  const [adding, setAdding] = useState(false)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+  const dismissToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
     const onHashChange = () => {
@@ -19,15 +27,25 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
+  const finish = (book: LibraryBook) => setToast({ message: `Terminaste «${book.shortTitle}»`, undo: finishBook(book.id) })
+
+  const add = (book: Book, currentPage: number) => {
+    setToast({ message: `Añadiste «${book.shortTitle}»`, undo: startReading(book, currentPage) })
+    setAdding(false)
+    if (tab !== 'lecturas') window.location.hash = 'lecturas'
+  }
+
   return (
     <>
       <div className="app-bg bg" aria-hidden />
       {tab === 'lecturas' ? (
-        <ReadingScreen books={books} onUpdateProgress={updateProgress} onFinish={finishBook} />
+        <ReadingScreen reading={reading} onUpdateProgress={updateProgress} onFinish={finish} onAdd={() => setAdding(true)} />
       ) : (
-        <StoryScreen books={books} />
+        <StatsScreen books={books} />
       )}
-      <BottomNav current={tab} />
+      <BottomNav current={tab} onAdd={() => setAdding(true)} />
+      {adding && <AddBookModal reading={reading} onClose={() => setAdding(false)} onAdd={add} />}
+      {toast && <Toast toast={toast} onDismiss={dismissToast} />}
     </>
   )
 }
