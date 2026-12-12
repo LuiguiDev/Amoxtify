@@ -1,18 +1,23 @@
 import { useState, type CSSProperties } from 'react'
+import type { CoverColors } from '../lib/covers'
 import { formatNumber } from '../lib/format'
 import { clampPage } from '../lib/library'
 import type { LibraryBook } from '../lib/types'
+import { CoverPicker } from './CoverPicker'
 import { Modal } from './Modal'
 
 interface Props {
   book: LibraryBook
+  colors?: CoverColors
   onClose: () => void
   onSave: (page: number) => void
   onFinish: () => void
+  onChangeCover: (cover: string | null) => void
 }
 
-export function ProgressModal({ book, onClose, onSave, onFinish }: Props) {
+export function ProgressModal({ book, colors, onClose, onSave, onFinish, onChangeCover }: Props) {
   const [page, setPage] = useState(book.currentPage)
+  const [coverError, setCoverError] = useState<string | null>(null)
   const total = book.pages
   const step = (delta: number) => setPage((current) => clampPage(current + delta, total))
 
@@ -25,6 +30,13 @@ export function ProgressModal({ book, onClose, onSave, onFinish }: Props) {
         </h2>
         <p className="modal-meta">Página actual: {formatNumber(book.currentPage)}</p>
       </header>
+
+      <CoverPicker book={book} size="thumb" colors={colors} onChange={onChangeCover} onError={setCoverError} />
+      {coverError && (
+        <p className="status" role="alert">
+          {coverError}
+        </p>
+      )}
 
       <div className="stepper">
         <button type="button" className="icon-btn icon-btn--lg" aria-label="Una página menos" disabled={page <= 0} onClick={() => step(-1)}>

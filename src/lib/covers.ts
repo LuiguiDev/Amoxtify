@@ -47,3 +47,34 @@ export function openLibraryCoverUrl(book: Pick<Book, 'isbn' | 'isbn13' | 'coverI
 export function openLibraryAuthorPhotoUrl(authorKey: string, size: CoverSize = 'M'): string {
   return `https://covers.openlibrary.org/a/olid/${authorKey}-${size}.jpg?default=false`
 }
+
+export const CUSTOM_COVER_SIZE = { width: 400, height: 600 }
+
+const CUSTOM_COVER_QUALITY = 0.85
+
+export interface CoverCrop {
+  sx: number
+  sy: number
+  sw: number
+  sh: number
+  width: number
+  height: number
+}
+
+export function coverCrop(width: number, height: number): CoverCrop {
+  const ratio = CUSTOM_COVER_SIZE.width / CUSTOM_COVER_SIZE.height
+  const [sw, sh] = width / height > ratio ? [height * ratio, height] : [width, width / ratio]
+  const scale = Math.min(1, CUSTOM_COVER_SIZE.width / sw)
+  return { sx: (width - sw) / 2, sy: (height - sh) / 2, sw, sh, width: Math.round(sw * scale), height: Math.round(sh * scale) }
+}
+
+export async function customCoverFromFile(file: Blob): Promise<string> {
+  const image = await createImageBitmap(file)
+  const { sx, sy, sw, sh, width, height } = coverCrop(image.width, image.height)
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  canvas.getContext('2d')?.drawImage(image, sx, sy, sw, sh, 0, 0, width, height)
+  image.close()
+  return canvas.toDataURL('image/jpeg', CUSTOM_COVER_QUALITY)
+}

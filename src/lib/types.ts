@@ -18,6 +18,7 @@ export interface Book {
 
 export interface LibraryBook extends Book {
   currentPage: number
+  cover: string | null
 }
 
 export type BookDraft = Pick<Book, 'id' | 'title' | 'author' | 'isbn' | 'isbn13' | 'coverId' | 'pages'>
@@ -34,3 +35,5 @@ export interface BookOverride {
 }
 
 export type Overrides = Record<string, BookOverride>
+
+export type Covers = Record<string, string>

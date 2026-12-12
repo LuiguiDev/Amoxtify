@@ -64,6 +64,11 @@ describe('parseSearchResponse', () => {
     expect(candidates[2]).toMatchObject({ key: '/works/OL1W', author: 'Autor desconocido', coverId: null, year: null })
   })
 
+  it('writes Cyrillic author names in Latin script', () => {
+    const [candidate] = parseSearchResponse({ docs: [{ key: '/works/OL166894W', title: 'Белые ночи', author_name: ['Фёдор Достоевский'] }] })
+    expect(candidate.author).toBe('Fiodor Dostoyevski')
+  })
+
   it('drops untitled and duplicated results', () => {
     expect(candidates.map((candidate) => candidate.key)).toEqual(['/books/OL26483361M', '/books/OL62501792M', '/works/OL1W'])
   })
@@ -107,9 +112,10 @@ describe('parseAuthorResponse', () => {
     expect(parseAuthorResponse({ docs: [{ key: 'OL3399460A', name: 'HBR', work_count: 669 }] }, 'Harvard Business Review')).toBeNull()
   })
 
-  it('matches names regardless of accents, case and fuller names', () => {
+  it('matches names regardless of accents, case, fuller names and transliteration', () => {
     expect(parseAuthorResponse({ docs: [{ key: 'OL8931514A', name: 'David Galadí-Enríquez' }] }, 'David Galadi- Enríquez')).toBe('OL8931514A')
     expect(parseAuthorResponse({ docs: [{ key: 'OL26273A', name: 'Don Miguel Ruiz', work_count: 96 }] }, 'Miguel Ruiz')).toBe('OL26273A')
+    expect(parseAuthorResponse({ docs: [{ key: 'OL22242A', name: 'Фёдор Достоевский', work_count: 2875 }] }, 'Fiódor Dostoyevski')).toBe('OL22242A')
   })
 
   it('accepts full author keys and docs without a work count', () => {

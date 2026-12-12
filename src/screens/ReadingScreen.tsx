@@ -9,10 +9,11 @@ interface Props {
   reading: LibraryBook[]
   onUpdateProgress: (id: string, page: number) => void
   onFinish: (book: LibraryBook) => void
+  onChangeCover: (id: string, cover: string | null) => void
   onAdd: () => void
 }
 
-export function ReadingScreen({ reading, onUpdateProgress, onFinish, onAdd }: Props) {
+export function ReadingScreen({ reading, onUpdateProgress, onFinish, onChangeCover, onAdd }: Props) {
   const colors = useMemo(() => coverColorsFor(reading.map((book) => book.id)), [reading])
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = reading.find((book) => book.id === editingId)
@@ -44,6 +45,7 @@ export function ReadingScreen({ reading, onUpdateProgress, onFinish, onAdd }: Pr
         <ProgressModal
           key={editing.id}
           book={editing}
+          colors={colors.get(editing.id)}
           onClose={() => setEditingId(null)}
           onSave={(page) => {
             onUpdateProgress(editing.id, page)
@@ -53,6 +55,7 @@ export function ReadingScreen({ reading, onUpdateProgress, onFinish, onAdd }: Pr
             onFinish(editing)
             setEditingId(null)
           }}
+          onChangeCover={(cover) => onChangeCover(editing.id, cover)}
         />
       )}
     </main>

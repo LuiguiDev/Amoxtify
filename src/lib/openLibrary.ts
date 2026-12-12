@@ -1,4 +1,4 @@
-import { normalize } from './library'
+import { isSameAuthor, transliterate } from './authors'
 import type { BookCandidate } from './types'
 
 const SEARCH_URL = 'https://openlibrary.org/search.json'
@@ -58,7 +58,7 @@ function toCandidate(work: Work): BookCandidate | null {
   return {
     key,
     title,
-    author: work.author_name?.[0]?.trim() || 'Autor desconocido',
+    author: transliterate(work.author_name?.[0]?.trim() ?? '') || 'Autor desconocido',
     isbn: isbns.find((isbn) => isbn.length === 10) ?? null,
     isbn13: isbns.find((isbn) => isbn.length === 13) ?? null,
     coverId: positive(edition?.cover_i ?? work.cover_i),
@@ -84,16 +84,8 @@ export function authorSearchUrl(name: string, limit = 10): string {
   return `${AUTHOR_SEARCH_URL}?${params}`
 }
 
-const nameTokens = (name: string) => new Set(normalize(name).split(' ').filter(Boolean))
-
-function sameAuthor(a: string, b: string): boolean {
-  const [x, y] = [nameTokens(a), nameTokens(b)]
-  const within = (small: Set<string>, big: Set<string>) => small.size > 0 && [...small].every((token) => big.has(token))
-  return within(x, y) || within(y, x)
-}
-
 export function parseAuthorResponse(data: unknown, name: string): string | null {
-  const docs = ((data as { docs?: AuthorDoc[] } | null)?.docs ?? []).filter((doc) => doc.key && doc.name && sameAuthor(doc.name, name))
+  const docs = ((data as { docs?: AuthorDoc[] } | null)?.docs ?? []).filter((doc) => doc.key && doc.name && isSameAuthor(doc.name, name))
   const works = (doc: AuthorDoc) => doc.work_count ?? 0
   const best = docs.reduce<AuthorDoc | null>((top, doc) => (!top || works(doc) > works(top) ? doc : top), null)
   return best?.key?.replace(/^\/authors\//, '') ?? null

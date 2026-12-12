@@ -1,18 +1,18 @@
 import { shortTitle } from './goodreads'
-import type { Book, BookDraft, LibraryBook, Overrides } from './types'
+import type { Book, BookDraft, Covers, LibraryBook, Overrides } from './types'
 
 export function clampPage(page: number, pages: number | null): number {
   return Math.min(Math.max(0, Math.round(page)), pages ?? Number.POSITIVE_INFINITY)
 }
 
-export function applyOverrides(books: Book[], progress: Record<string, number>, overrides: Overrides): LibraryBook[] {
+export function applyOverrides(books: Book[], progress: Record<string, number>, overrides: Overrides, covers: Covers = {}): LibraryBook[] {
   return books.map((book) => {
     const override = overrides[book.id] ?? {}
     const shelf = override.shelf ?? book.shelf
     const currentPage = shelf === 'read'
       ? book.pages ?? 0
       : clampPage(override.currentPage ?? progress[book.id] ?? 0, book.pages)
-    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, currentPage }
+    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, currentPage, cover: covers[book.id] ?? null }
   })
 }
 

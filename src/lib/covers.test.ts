@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coverColors, coverColorsFor, openLibraryAuthorPhotoUrl, openLibraryCoverUrl } from './covers'
+import { coverColors, coverColorsFor, coverCrop, openLibraryAuthorPhotoUrl, openLibraryCoverUrl } from './covers'
 
 describe('cover colors', () => {
   it('is stable per book', () => {
@@ -28,5 +28,16 @@ describe('openLibraryAuthorPhotoUrl', () => {
   it('asks for a 404 instead of a blank image when the author has no photo', () => {
     expect(openLibraryAuthorPhotoUrl('OL124171A')).toBe('https://covers.openlibrary.org/a/olid/OL124171A-M.jpg?default=false')
     expect(openLibraryAuthorPhotoUrl('OL124171A', 'L')).toBe('https://covers.openlibrary.org/a/olid/OL124171A-L.jpg?default=false')
+  })
+})
+
+describe('coverCrop', () => {
+  it('scales book-shaped images down to the stored size', () => {
+    expect(coverCrop(1200, 1800)).toEqual({ sx: 0, sy: 0, sw: 1200, sh: 1800, width: 400, height: 600 })
+  })
+
+  it('crops the center of images with another shape, as the covers are shown', () => {
+    expect(coverCrop(4000, 3000)).toEqual({ sx: 1000, sy: 0, sw: 2000, sh: 3000, width: 400, height: 600 })
+    expect(coverCrop(200, 400)).toEqual({ sx: 0, sy: 50, sw: 200, sh: 300, width: 200, height: 300 })
   })
 })

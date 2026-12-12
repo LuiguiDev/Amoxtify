@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { findAuthor } from '../lib/authors'
 import { countLabel, formatNumber } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
 import { clampPage, createBook, isSameBook, newBookId } from '../lib/library'
 import { MIN_QUERY_LENGTH, searchBooks } from '../lib/openLibrary'
 import type { Book, BookCandidate, BookDraft, LibraryBook } from '../lib/types'
 import { BookCover } from './BookCover'
+import { CoverPicker } from './CoverPicker'
 import { Modal } from './Modal'
 
 const SEARCH_DELAY_MS = 350
 
 interface Props {
   reading: LibraryBook[]
+  authors: string[]
   onClose: () => void
-  onAdd: (book: Book, currentPage: number) => void
+  onAdd: (book: Book, currentPage: number, cover: string | null) => void
 }
 
 interface Search {
@@ -23,10 +26,11 @@ interface Search {
 interface Form extends Omit<BookDraft, 'pages'> {
   pages: string
   currentPage: string
+  cover: string | null
 }
 
 function toForm({ title, author, isbn, isbn13, coverId, pages }: Omit<BookDraft, 'id'>): Form {
-  return { id: newBookId(), title, author, isbn, isbn13, coverId, pages: pages ? String(pages) : '', currentPage: '0' }
+  return { id: newBookId(), title, author, isbn, isbn13, coverId, pages: pages ? String(pages) : '', currentPage: '0', cover: null }
 }
 
 function positiveInt(value: string): number | null {
@@ -41,17 +45,19 @@ function searchStatus(query: string, search: Search | null): string | null {
   return search.results.length ? countLabel(search.results.length, 'resultado', 'resultados') : `Sin resultados para «${query}».`
 }
 
-export function AddBookModal({ reading, onClose, onAdd }: Props) {
+export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState<Search | null>(null)
   const [form, setForm] = useState<Form | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const trimmed = query.trim()
   const searchable = trimmed.length >= MIN_QUERY_LENGTH
   const pending = searchable && search?.query !== trimmed
   const results = searchable ? search?.results : null
   const status = searchStatus(trimmed, search)
   const searching = form === null
+  const groupedWith = form && findAuthor(form.author, authors)
 
   useEffect(() => {
     if (searching) inputRef.current?.focus()
@@ -79,7 +85,17 @@ export function AddBookModal({ reading, onClose, onAdd }: Props) {
     event.preventDefault()
     if (!form?.title.trim()) return
     const pages = positiveInt(form.pages)
-    onAdd(createBook({ ...form, pages }), clampPage(positiveInt(form.currentPage) ?? 0, pages))
+    const author = findAuthor(form.author, authors) ?? form.author
+    try {
+      onAdd(createBook({ ...form, author, pages }), clampPage(positiveInt(form.currentPage) ?? 0, pages), form.cover)
+    } catch {
+      setError('No queda espacio para guardar la portada. Quítala o prueba con otra imagen.')
+    }
+  }
+
+  const back = () => {
+    setForm(null)
+    setError(null)
   }
 
   return (
@@ -95,7 +111,12 @@ export function AddBookModal({ reading, onClose, onAdd }: Props) {
       {form ? (
         <form className="add-form" onSubmit={submit}>
           <div className="add-form-book">
-            <BookCover book={{ ...form, shortTitle: shortTitle(form.title) }} size="card" photo />
+            <CoverPicker
+              book={{ ...form, shortTitle: shortTitle(form.title) }}
+              size="card"
+              onChange={(cover) => update({ cover })}
+              onError={setError}
+            />
             <div className="add-form-fields">
               <label className="field">
                 <span>Título</span>
@@ -103,7 +124,19 @@ export function AddBookModal({ reading, onClose, onAdd }: Props) {
               </label>
               <label className="field">
                 <span>Autor</span>
-                <input value={form.author} placeholder="Autor desconocido" onChange={(event) => update({ author: event.target.value })} />
+                <input
+                  value={form.author}
+                  list="library-authors"
+                  placeholder="Autor desconocido"
+                  autoComplete="off"
+                  onChange={(event) => update({ author: event.target.value })}
+                />
+                <datalist id="library-authors">
+                  {authors.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+                {groupedWith && groupedWith !== form.author.trim() && <span className="field-hint">Se agrupará con {groupedWith}</span>}
               </label>
             </div>
           </div>
@@ -124,8 +157,13 @@ export function AddBookModal({ reading, onClose, onAdd }: Props) {
               />
             </label>
           </div>
+          {error && (
+            <p className="status" role="alert">
+              {error}
+            </p>
+          )}
           <div className="btn-row">
-            <button type="button" className="btn btn--ghost" onClick={() => setForm(null)}>
+            <button type="button" className="btn btn--ghost" onClick={back}>
               Atrás
             </button>
             <button type="submit" className="btn btn--solid" disabled={!form.title.trim()}>
