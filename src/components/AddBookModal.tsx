@@ -30,7 +30,7 @@ interface Form extends Omit<BookDraft, 'pages'> {
 }
 
 function toForm({ title, author, isbn, isbn13, coverId, pages }: Omit<BookDraft, 'id'>): Form {
-  return { id: newBookId(), title, author, isbn, isbn13, coverId, pages: pages ? String(pages) : '', currentPage: '0', cover: null }
+  return { id: newBookId(), title, author, isbn, isbn13, coverId, pages: pages ? String(pages) : '', currentPage: '', cover: null }
 }
 
 function positiveInt(value: string): number | null {
@@ -152,6 +152,8 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
                 inputMode="numeric"
                 min={0}
                 max={positiveInt(form.pages) ?? undefined}
+                placeholder="0"
+                className="field-input--value"
                 value={form.currentPage}
                 onChange={(event) => update({ currentPage: event.target.value })}
               />
