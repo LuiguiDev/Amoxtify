@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { CSV_BOOKS, MOCK_PROGRESS } from '../data'
-import { applyOverrides, createBook, currentlyReading, isSameBook, progressPercent } from './library'
-import { bestRatedAuthors, periodPhrase, periodRange, readingSummary, readingYears } from './stats'
+import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
+import { applyOverrides, createBook, currentlyReading, isSameBook, progressPercent, withEntry } from './library'
+import { bestRatedAuthors, pagesRead, periodPhrase, periodRange, readingSummary, readingYears, type Period } from './stats'
+import type { BookOverride, LibraryBook, ProgressEntry } from './types'
 
-const library = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {})
+const library = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {}, {}, MOCK_HISTORY)
+
+const QUIJOTE = '41017368'
+const NEXUS = '204927599'
+const byId = (books: LibraryBook[], id: string) => books.find((book) => book.id === id)!
 
 describe('library', () => {
   it('lists books in progress by shelf position with mocked pages', () => {
@@ -15,14 +20,41 @@ describe('library', () => {
       'Nexus',
       'Meditations',
     ])
-    expect(reading[0]).toMatchObject({ currentPage: 412, pages: 1037 })
-    expect(progressPercent(reading[0])).toBe(39)
+    expect(reading[0]).toMatchObject({ currentPage: 500, pages: 1037, history: [{ date: '2024-12-31', page: 500 }] })
+    expect(progressPercent(reading[0])).toBe(48)
   })
 
   it('applies saved progress, clamped to the page count', () => {
-    const [quijote] = currentlyReading(applyOverrides(CSV_BOOKS, MOCK_PROGRESS, { '41017368': { currentPage: 5000 } }))
+    const [quijote] = currentlyReading(applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {}, {}, { [QUIJOTE]: [{ date: '2026-12-08', page: 5000 }] }))
     expect(quijote.currentPage).toBe(1037)
     expect(progressPercent(quijote)).toBe(100)
+  })
+
+  it('dates undated progress at the date added until a saved history replaces it', () => {
+    expect(byId(library, NEXUS).history).toEqual([{ date: '2025-12-12', page: 143 }])
+    const legacy = { [NEXUS]: { currentPage: 200 } }
+    expect(byId(applyOverrides(CSV_BOOKS, MOCK_PROGRESS, legacy), NEXUS).history).toEqual([{ date: '2025-12-12', page: 200 }])
+    const saved = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, legacy, {}, {
+      [NEXUS]: [
+        { date: '2026-12-01', page: 250 },
+        { date: '2026-03-01', page: 90 },
+      ],
+    })
+    expect(byId(saved, NEXUS)).toMatchObject({
+      currentPage: 250,
+      history: [
+        { date: '2026-03-01', page: 90 },
+        { date: '2026-12-01', page: 250 },
+      ],
+    })
+  })
+
+  it('keeps one history entry per day in date order', () => {
+    const history = withEntry(withEntry([{ date: '2024-12-31', page: 500 }], { date: '2020-12-31', page: 12 }), { date: '2024-12-31', page: 510 })
+    expect(history).toEqual([
+      { date: '2020-12-31', page: 12 },
+      { date: '2024-12-31', page: 510 },
+    ])
   })
 
   it('moves finished books out of the reading list', () => {
@@ -37,7 +69,7 @@ describe('library', () => {
       '2026-12-08',
     )
     expect(book).toMatchObject({ shortTitle: 'Homo deus', author: 'Autor desconocido', shelf: 'currently-reading', dateAdded: '2026-12-08' })
-    const reading = currentlyReading(applyOverrides([...CSV_BOOKS, book], MOCK_PROGRESS, { 'local-1': { currentPage: 30 } }))
+    const reading = currentlyReading(applyOverrides([...CSV_BOOKS, book], MOCK_PROGRESS, {}, {}, { 'local-1': [{ date: '2026-12-08', page: 30 }] }))
     expect(reading.at(-1)).toMatchObject({ id: 'local-1', currentPage: 30 })
   })
 
@@ -58,7 +90,7 @@ describe('readingSummary', () => {
 
   it('summarizes 2026', () => {
     const year = readingSummary(library, 2026)
-    expect(year).toMatchObject({ period: 2026, from: 2026, to: 2026, pages: 260 })
+    expect(year).toMatchObject({ period: 2026, from: 2026, to: 2026, pages: 260 + 61 })
     expect(year.books.map((book) => book.shortTitle)).toEqual(['El mito de Sísifo', 'Empatía', 'Saber escuchar'])
     expect(year.topAuthor).toEqual({ name: 'Harvard Business Review', count: 2, averageRating: 4 })
     expect(year.highlight?.shortTitle).toBe('Empatía')
@@ -68,14 +100,14 @@ describe('readingSummary', () => {
     const year = readingSummary(library, 2025)
     expect(year.books).toHaveLength(8)
     expect(year.books[0].shortTitle).toBe('Historia del tiempo')
-    expect(year.pages).toBe(1972)
+    expect(year.pages).toBe(1972 + 143)
     expect(year.topAuthor).toEqual({ name: 'Stephen W. Hawking', count: 2, averageRating: 5 })
     expect(year.highlight?.shortTitle).toBe('Historia del tiempo')
   })
 
   it('summarizes every year since the first read', () => {
     const all = readingSummary(library, 'all')
-    expect(all).toMatchObject({ period: 'all', from: 2023, to: 2026, pages: 5986 })
+    expect(all).toMatchObject({ period: 'all', from: 2023, to: 2026, pages: 5986 + 500 + 214 + 86 + 143 + 61 })
     expect(all.books).toHaveLength(31)
     expect(all.authors).toHaveLength(25)
     expect(all.authors.slice(0, 5).map((author) => [author.name, author.count])).toEqual([
@@ -92,7 +124,19 @@ describe('readingSummary', () => {
     const books = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, { '601188': { shelf: 'read', dateRead: '2026-12-08' } })
     const year = readingSummary(books, 2026)
     expect(year.books[0].shortTitle).toBe('La Ilíada')
-    expect(year.pages).toBe(260 + 413)
+    expect(year.pages).toBe(260 + 61 + (413 - 86))
+  })
+
+  it('lists years with pages read even without finished books', () => {
+    const books = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {}, {}, {
+      [QUIJOTE]: [
+        { date: '2020-12-31', page: 20 },
+        { date: '2024-12-31', page: 500 },
+      ],
+    })
+    expect(readingYears(books)).toEqual([2026, 2025, 2024, 2023, 2020])
+    expect(readingSummary(books, 2020)).toMatchObject({ books: [], pages: 20, topAuthor: null })
+    expect(periodRange(readingSummary(books, 'all'))).toBe('2020–2026')
   })
 
   it('returns an empty summary for periods without reads', () => {
@@ -105,6 +149,34 @@ describe('readingSummary', () => {
     expect(periodPhrase(readingSummary(library, 'all'))).toBe('desde 2023')
     expect(periodRange(readingSummary(library, 'all'))).toBe('2023–2026')
     expect(periodRange(readingSummary(library, 2025))).toBe('2025')
+  })
+})
+
+describe('pagesRead', () => {
+  const quijote = (history: ProgressEntry[], override: BookOverride = {}) =>
+    byId(applyOverrides(CSV_BOOKS, {}, { [QUIJOTE]: override }, {}, { [QUIJOTE]: history }), QUIJOTE)
+  const pagesBy = (book: LibraryBook, periods: Period[]) => periods.map((period) => pagesRead(book, period))
+
+  it('splits a book across the years it was read', () => {
+    const book = quijote([
+      { date: '2020-12-31', page: 20 },
+      { date: '2024-12-31', page: 500 },
+      { date: '2026-12-10', page: 560 },
+    ])
+    expect(pagesBy(book, [2020, 2021, 2024, 2025, 2026, 'all'])).toEqual([20, 0, 480, 0, 60, 560])
+  })
+
+  it('counts the rest of the book in the year it was finished', () => {
+    const book = quijote([{ date: '2024-12-31', page: 500 }], { shelf: 'read', dateRead: '2026-12-12' })
+    expect(pagesBy(book, [2024, 2025, 2026, 'all'])).toEqual([500, 0, 537, 1037])
+  })
+
+  it('nets corrections without going negative', () => {
+    const book = quijote([
+      { date: '2025-06-01', page: 300 },
+      { date: '2026-01-15', page: 250 },
+    ])
+    expect(pagesBy(book, [2025, 2026, 'all'])).toEqual([300, 0, 250])
   })
 })
 

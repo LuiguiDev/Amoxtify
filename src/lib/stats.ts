@@ -1,4 +1,5 @@
-import type { LibraryBook } from './types'
+import { byDate } from './library'
+import type { LibraryBook, ProgressEntry } from './types'
 
 export type Period = number | 'all'
 
@@ -25,9 +26,23 @@ export function finishedOn(book: LibraryBook): string | null {
   return book.shelf === 'read' ? book.dateRead ?? book.dateAdded : null
 }
 
+function progressSeries(book: LibraryBook): ProgressEntry[] {
+  const finished = finishedOn(book)
+  return finished ? [...book.history, { date: finished, page: book.pages ?? 0 }].sort(byDate) : book.history
+}
+
+const pageOn = (series: ProgressEntry[], date: string) => series.findLast((entry) => entry.date <= date)?.page ?? 0
+
+export function pagesRead(book: LibraryBook, period: Period): number {
+  const series = progressSeries(book)
+  const pages = period === 'all' ? series.at(-1)?.page ?? 0 : pageOn(series, `${period}-12-31`) - pageOn(series, `${period - 1}-12-31`)
+  return Math.max(0, pages)
+}
+
 export function readingYears(books: LibraryBook[]): number[] {
-  const years = new Set(books.flatMap((book) => finishedOn(book)?.slice(0, 4) ?? []).map(Number))
-  return [...years].sort((a, b) => b - a)
+  const years = new Set(books.flatMap((book) => progressSeries(book).map((entry) => Number(entry.date.slice(0, 4)))))
+  const active = (year: number) => books.some((book) => finishedOn(book)?.startsWith(`${year}-`) || pagesRead(book, year) > 0)
+  return [...years].filter(active).sort((a, b) => b - a)
 }
 
 function average(values: number[]): number | null {
@@ -39,9 +54,7 @@ export function readingSummary(books: LibraryBook[], period: Period, currentYear
   const read = books
     .filter((book) => inPeriod(finishedOn(book)))
     .sort((a, b) => (finishedOn(b) ?? '').localeCompare(finishedOn(a) ?? ''))
-
-  const yearOf = (book: LibraryBook | undefined) => (book ? Number(finishedOn(book)?.slice(0, 4)) : currentYear)
-  const [from, to] = period === 'all' ? [yearOf(read.at(-1)), yearOf(read[0])] : [period, period]
+  const years = period === 'all' ? readingYears(books) : [period]
 
   const byAuthor = new Map<string, LibraryBook[]>()
   for (const book of read) byAuthor.set(book.author, [...(byAuthor.get(book.author) ?? []), book])
@@ -56,10 +69,10 @@ export function readingSummary(books: LibraryBook[], period: Period, currentYear
   const topAuthor = authors[0] ?? null
   return {
     period,
-    from,
-    to,
+    from: years.at(-1) ?? currentYear,
+    to: years[0] ?? currentYear,
     books: read,
-    pages: read.reduce((sum, book) => sum + (book.pages ?? 0), 0),
+    pages: books.reduce((sum, book) => sum + pagesRead(book, period), 0),
     authors,
     topAuthor,
     highlight: topAuthor ? [...(byAuthor.get(topAuthor.name) ?? [])].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0] : null,

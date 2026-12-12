@@ -16,8 +16,16 @@ export interface Book {
   shelfPosition: number | null
 }
 
+export interface ProgressEntry {
+  date: string
+  page: number
+}
+
+export type ProgressLog = Record<string, ProgressEntry[]>
+
 export interface LibraryBook extends Book {
   currentPage: number
+  history: ProgressEntry[]
   cover: string | null
 }
 

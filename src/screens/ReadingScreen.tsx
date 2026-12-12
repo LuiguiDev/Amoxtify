@@ -3,17 +3,18 @@ import { BookCard } from '../components/BookCard'
 import { ProgressModal } from '../components/ProgressModal'
 import { coverColorsFor } from '../lib/covers'
 import { countLabel } from '../lib/format'
-import type { LibraryBook } from '../lib/types'
+import type { LibraryBook, ProgressEntry } from '../lib/types'
 
 interface Props {
   reading: LibraryBook[]
   onUpdateProgress: (id: string, page: number) => void
   onFinish: (book: LibraryBook) => void
   onChangeCover: (id: string, cover: string | null) => void
+  onChangeHistory: (id: string, history: ProgressEntry[]) => void
   onAdd: () => void
 }
 
-export function ReadingScreen({ reading, onUpdateProgress, onFinish, onChangeCover, onAdd }: Props) {
+export function ReadingScreen({ reading, onUpdateProgress, onFinish, onChangeCover, onChangeHistory, onAdd }: Props) {
   const colors = useMemo(() => coverColorsFor(reading.map((book) => book.id)), [reading])
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = reading.find((book) => book.id === editingId)
@@ -56,6 +57,7 @@ export function ReadingScreen({ reading, onUpdateProgress, onFinish, onChangeCov
             setEditingId(null)
           }}
           onChangeCover={(cover) => onChangeCover(editing.id, cover)}
+          onChangeHistory={(history) => onChangeHistory(editing.id, history)}
         />
       )}
     </main>

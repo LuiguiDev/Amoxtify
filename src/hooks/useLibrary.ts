@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CSV_BOOKS, MOCK_PROGRESS } from '../data'
+import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
 import { unifyAuthors } from '../lib/authors'
-import { applyOverrides, todayIso } from '../lib/library'
-import type { Book, BookOverride, Covers, Overrides } from '../lib/types'
+import { applyOverrides, todayIso, withEntry } from '../lib/library'
+import type { Book, BookOverride, Covers, Overrides, ProgressEntry, ProgressLog } from '../lib/types'
 
 const OVERRIDES_KEY = 'lecturas:overrides:v1'
 const ADDED_BOOKS_KEY = 'lecturas:added:v1'
 const COVERS_KEY = 'lecturas:covers:v1'
+const HISTORY_KEY = 'lecturas:history:v1'
 
 function readStorage(key: string): unknown {
   try {
@@ -25,6 +26,13 @@ const loadOverrides = (): Overrides => loadRecord<BookOverride>(OVERRIDES_KEY)
 
 const loadCovers = (): Covers => loadRecord<string>(COVERS_KEY)
 
+const isEntry = (entry: Partial<ProgressEntry> | null) => typeof entry?.date === 'string' && typeof entry.page === 'number'
+
+function loadHistory(): ProgressLog {
+  const saved = Object.entries(loadRecord<unknown>(HISTORY_KEY))
+  return Object.fromEntries(saved.flatMap(([id, entries]) => (Array.isArray(entries) ? [[id, entries.filter(isEntry)]] : [])))
+}
+
 function loadAddedBooks(): Book[] {
   const saved = readStorage(ADDED_BOOKS_KEY)
   return Array.isArray(saved) ? saved.filter((book: Partial<Book> | null) => typeof book?.id === 'string' && typeof book.title === 'string') : []
@@ -36,43 +44,48 @@ function useStoredState<T>(key: string, load: () => T) {
   return [value, setValue] as const
 }
 
+function withRecord<T>(record: Record<string, T>, id: string, value: T | undefined): Record<string, T> {
+  const next = { ...record }
+  if (value === undefined) delete next[id]
+  else next[id] = value
+  return next
+}
+
 export function useLibrary() {
   const [overrides, setOverrides] = useStoredState(OVERRIDES_KEY, loadOverrides)
   const [addedBooks, setAddedBooks] = useStoredState(ADDED_BOOKS_KEY, loadAddedBooks)
+  const [log, setLog] = useStoredState(HISTORY_KEY, loadHistory)
   const [covers, setCovers] = useState(loadCovers)
   const coversRef = useRef(covers)
 
   const books = useMemo(
-    () => unifyAuthors(applyOverrides([...CSV_BOOKS, ...addedBooks], MOCK_PROGRESS, overrides, covers)),
-    [addedBooks, overrides, covers],
+    () => unifyAuthors(applyOverrides([...CSV_BOOKS, ...addedBooks], MOCK_PROGRESS, overrides, covers, { ...MOCK_HISTORY, ...log })),
+    [addedBooks, overrides, covers, log],
   )
 
   const setOverride = useCallback(
-    (id: string, override: BookOverride | undefined) => {
-      setOverrides((current) => {
-        const next = { ...current }
-        if (override) next[id] = override
-        else delete next[id]
-        return next
-      })
-    },
+    (id: string, override: BookOverride | undefined) => setOverrides((current) => withRecord(current, id, override)),
     [setOverrides],
   )
 
+  const setHistory = useCallback(
+    (id: string, history: ProgressEntry[] | undefined) => setLog((current) => withRecord(current, id, history)),
+    [setLog],
+  )
+
   const setCover = useCallback((id: string, cover: string | null) => {
-    const next = { ...coversRef.current }
-    if (cover) next[id] = cover
-    else delete next[id]
+    const next = withRecord(coversRef.current, id, cover || undefined)
     localStorage.setItem(COVERS_KEY, JSON.stringify(next))
     coversRef.current = next
     setCovers(next)
   }, [])
 
   const updateProgress = useCallback(
-    (id: string, currentPage: number) => {
-      setOverrides((current) => ({ ...current, [id]: { ...current[id], currentPage } }))
+    (id: string, page: number) => {
+      const book = books.find((candidate) => candidate.id === id)
+      if (book && page !== book.currentPage) setHistory(id, withEntry(book.history, { date: todayIso(), page }))
     },
-    [setOverrides],
+    [books, setHistory],
   )
 
   const finishBook = useCallback(
@@ -88,15 +101,15 @@ export function useLibrary() {
     (book: Book, currentPage: number, cover: string | null) => {
       if (cover) setCover(book.id, cover)
       setAddedBooks((current) => [...current, book])
-      setOverride(book.id, { currentPage })
+      if (currentPage > 0) setHistory(book.id, [{ date: book.dateAdded ?? todayIso(), page: currentPage }])
       return () => {
         setAddedBooks((current) => current.filter((added) => added.id !== book.id))
-        setOverride(book.id, undefined)
+        setHistory(book.id, undefined)
         if (cover) setCover(book.id, null)
       }
     },
-    [setAddedBooks, setOverride, setCover],
+    [setAddedBooks, setHistory, setCover],
   )
 
-  return { books, updateProgress, finishBook, startReading, setCover }
+  return { books, updateProgress, setHistory, finishBook, startReading, setCover }
 }

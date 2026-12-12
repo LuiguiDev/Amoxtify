@@ -1,19 +1,32 @@
 import { shortTitle } from './goodreads'
-import type { Book, BookDraft, Covers, LibraryBook, Overrides } from './types'
+import type { Book, BookDraft, Covers, LibraryBook, Overrides, ProgressEntry, ProgressLog } from './types'
 
 export function clampPage(page: number, pages: number | null): number {
   return Math.min(Math.max(0, Math.round(page)), pages ?? Number.POSITIVE_INFINITY)
 }
 
-export function applyOverrides(books: Book[], progress: Record<string, number>, overrides: Overrides, covers: Covers = {}): LibraryBook[] {
+export const byDate = (a: ProgressEntry, b: ProgressEntry) => a.date.localeCompare(b.date)
+
+export function applyOverrides(
+  books: Book[],
+  progress: Record<string, number>,
+  overrides: Overrides,
+  covers: Covers = {},
+  log: ProgressLog = {},
+): LibraryBook[] {
   return books.map((book) => {
     const override = overrides[book.id] ?? {}
     const shelf = override.shelf ?? book.shelf
-    const currentPage = shelf === 'read'
-      ? book.pages ?? 0
-      : clampPage(override.currentPage ?? progress[book.id] ?? 0, book.pages)
-    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, currentPage, cover: covers[book.id] ?? null }
+    const undatedPage = override.currentPage ?? progress[book.id]
+    const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
+    const history = [...(log[book.id] ?? undated)].sort(byDate)
+    const currentPage = shelf === 'read' ? book.pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, book.pages)
+    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, currentPage, history, cover: covers[book.id] ?? null }
   })
+}
+
+export function withEntry(history: ProgressEntry[], entry: ProgressEntry): ProgressEntry[] {
+  return [...history.filter((saved) => saved.date !== entry.date), entry].sort(byDate)
 }
 
 export function currentlyReading(books: LibraryBook[]): LibraryBook[] {

@@ -12,7 +12,7 @@ import { StatsScreen } from './screens/StatsScreen'
 const tabFromHash = (): Tab => (window.location.hash === '#estadisticas' ? 'estadisticas' : 'lecturas')
 
 export default function App() {
-  const { books, updateProgress, finishBook, startReading, setCover } = useLibrary()
+  const { books, updateProgress, setHistory, finishBook, startReading, setCover } = useLibrary()
   const reading = useMemo(() => currentlyReading(books), [books])
   const authors = useMemo(() => authorNames(books), [books])
   const [tab, setTab] = useState(tabFromHash)
@@ -46,6 +46,7 @@ export default function App() {
           onUpdateProgress={updateProgress}
           onFinish={finish}
           onChangeCover={setCover}
+          onChangeHistory={setHistory}
           onAdd={() => setAdding(true)}
         />
       ) : (
