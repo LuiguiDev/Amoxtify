@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { coverColors, openLibraryCoverUrl, type CoverColors } from '../lib/covers'
 import type { LibraryBook } from '../lib/types'
 
-const MAX_WORD_LENGTH = { thumb: 7, card: 8, story: 9, feature: 9 }
+const MAX_WORD_LENGTH = { thumb: 7, modal: 7, card: 8, story: 9, feature: 9 }
 
 type Size = keyof typeof MAX_WORD_LENGTH
 
@@ -18,7 +18,7 @@ interface Props {
 export function BookCover({ book, size, colors = coverColors(book.id), photo = false }: Props) {
   const [loaded, setLoaded] = useState<string | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
-  const url = book.cover ?? (photo ? openLibraryCoverUrl(book, size === 'thumb' || size === 'card' ? 'M' : 'L') : null)
+  const url = book.cover ?? (photo ? openLibraryCoverUrl(book, size === 'story' || size === 'feature' ? 'L' : 'M') : null)
   const longestWord = Math.max(...book.shortTitle.split(/\s+/).map((word) => word.length))
   const fit = Math.min(1, MAX_WORD_LENGTH[size] / longestWord)
 

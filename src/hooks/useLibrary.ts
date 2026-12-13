@@ -88,14 +88,23 @@ export function useLibrary() {
     [books, setHistory],
   )
 
-  const finishBook = useCallback(
-    (id: string) => {
+  const updateBook = useCallback(
+    (id: string, patch: BookOverride) => setOverrides((current) => withRecord(current, id, { ...current[id], ...patch })),
+    [setOverrides],
+  )
+
+  const changeWithUndo = useCallback(
+    (id: string, patch: BookOverride) => {
       const previous = overrides[id]
-      setOverride(id, { ...previous, shelf: 'read', dateRead: todayIso() })
+      setOverride(id, { ...previous, ...patch })
       return () => setOverride(id, previous)
     },
     [overrides, setOverride],
   )
+
+  const finishBook = useCallback((id: string) => changeWithUndo(id, { shelf: 'read', dateRead: todayIso() }), [changeWithUndo])
+
+  const removeBook = useCallback((id: string) => changeWithUndo(id, { removed: true }), [changeWithUndo])
 
   const startReading = useCallback(
     (book: Book, currentPage: number, cover: string | null) => {
@@ -111,5 +120,5 @@ export function useLibrary() {
     [setAddedBooks, setHistory, setCover],
   )
 
-  return { books, updateProgress, setHistory, finishBook, startReading, setCover }
+  return { books, updateProgress, setHistory, updateBook, finishBook, removeBook, startReading, setCover }
 }

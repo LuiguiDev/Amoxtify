@@ -14,14 +14,16 @@ export function applyOverrides(
   covers: Covers = {},
   log: ProgressLog = {},
 ): LibraryBook[] {
-  return books.map((book) => {
+  return books.flatMap((book) => {
     const override = overrides[book.id] ?? {}
+    if (override.removed) return []
     const shelf = override.shelf ?? book.shelf
     const undatedPage = override.currentPage ?? progress[book.id]
     const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
     const history = [...(log[book.id] ?? undated)].sort(byDate)
     const currentPage = shelf === 'read' ? book.pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, book.pages)
-    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, currentPage, history, cover: covers[book.id] ?? null }
+    const rating = override.rating === undefined ? book.rating : override.rating
+    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, rating, currentPage, history, cover: covers[book.id] ?? null }
   })
 }
 
@@ -29,9 +31,22 @@ export function withEntry(history: ProgressEntry[], entry: ProgressEntry): Progr
   return [...history.filter((saved) => saved.date !== entry.date), entry].sort(byDate)
 }
 
+export interface YearMonth {
+  year: number
+  month: number | null
+}
+
+export const toYearMonth = (date: string): YearMonth => ({ year: Number(date.slice(0, 4)), month: date.length >= 7 ? Number(date.slice(5, 7)) : null })
+
+export const fromYearMonth = ({ year, month }: YearMonth) => (month ? `${year}-${String(month).padStart(2, '0')}` : String(year))
+
 export function currentlyReading(books: LibraryBook[]): LibraryBook[] {
   const position = (book: LibraryBook) => book.shelfPosition ?? Number.MAX_SAFE_INTEGER
-  return books.filter((book) => book.shelf === 'currently-reading').sort((a, b) => position(a) - position(b))
+  return books
+    .map((book, index) => ({ book, index }))
+    .filter(({ book }) => book.shelf === 'currently-reading')
+    .sort((a, b) => (b.book.dateAdded ?? '').localeCompare(a.book.dateAdded ?? '') || position(b.book) - position(a.book) || b.index - a.index)
+    .map(({ book }) => book)
 }
 
 export function progressPercent(book: Pick<LibraryBook, 'currentPage' | 'pages'>): number | null {

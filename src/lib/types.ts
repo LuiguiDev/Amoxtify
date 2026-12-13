@@ -40,6 +40,8 @@ export interface BookOverride {
   currentPage?: number
   shelf?: Shelf
   dateRead?: string
+  rating?: number | null
+  removed?: boolean
 }
 
 export type Overrides = Record<string, BookOverride>

@@ -11,7 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
-"propuesta de diseño/"
+propuesta de diseño/
+propuesta_de_diseño/
 
 # Editor directories and files
 .vscode/*

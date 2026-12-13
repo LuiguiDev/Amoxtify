@@ -26,9 +26,15 @@ export function finishedOn(book: LibraryBook): string | null {
   return book.shelf === 'read' ? book.dateRead ?? book.dateAdded : null
 }
 
+const inYear = (date: string | null | undefined, year: number) => date?.slice(0, 4) === String(year)
+
+const endOf = (date: string) => (date.length === 4 ? `${date}-12-31` : date.length === 7 ? `${date}-31` : date)
+
+const byFinish = (a: LibraryBook, b: LibraryBook) => (finishedOn(b) ?? '').localeCompare(finishedOn(a) ?? '')
+
 function progressSeries(book: LibraryBook): ProgressEntry[] {
   const finished = finishedOn(book)
-  return finished ? [...book.history, { date: finished, page: book.pages ?? 0 }].sort(byDate) : book.history
+  return finished ? [...book.history, { date: endOf(finished), page: book.pages ?? 0 }].sort(byDate) : book.history
 }
 
 const pageOn = (series: ProgressEntry[], date: string) => series.findLast((entry) => entry.date <= date)?.page ?? 0
@@ -41,8 +47,17 @@ export function pagesRead(book: LibraryBook, period: Period): number {
 
 export function readingYears(books: LibraryBook[]): number[] {
   const years = new Set(books.flatMap((book) => progressSeries(book).map((entry) => Number(entry.date.slice(0, 4)))))
-  const active = (year: number) => books.some((book) => finishedOn(book)?.startsWith(`${year}-`) || pagesRead(book, year) > 0)
+  const active = (year: number) => books.some((book) => inYear(finishedOn(book), year) || pagesRead(book, year) > 0)
   return [...years].filter(active).sort((a, b) => b - a)
+}
+
+export function finishedByYear(books: LibraryBook[]): { year: number; books: LibraryBook[] }[] {
+  const groups = new Map<number, LibraryBook[]>()
+  for (const book of books.filter((candidate) => finishedOn(candidate)).sort(byFinish)) {
+    const year = Number(finishedOn(book)?.slice(0, 4))
+    groups.set(year, [...(groups.get(year) ?? []), book])
+  }
+  return [...groups].map(([year, list]) => ({ year, books: list }))
 }
 
 function average(values: number[]): number | null {
@@ -50,10 +65,8 @@ function average(values: number[]): number | null {
 }
 
 export function readingSummary(books: LibraryBook[], period: Period, currentYear = new Date().getFullYear()): ReadingSummary {
-  const inPeriod = (date: string | null) => date !== null && (period === 'all' || date.startsWith(`${period}-`))
-  const read = books
-    .filter((book) => inPeriod(finishedOn(book)))
-    .sort((a, b) => (finishedOn(b) ?? '').localeCompare(finishedOn(a) ?? ''))
+  const inPeriod = (date: string | null) => date !== null && (period === 'all' || inYear(date, period))
+  const read = books.filter((book) => inPeriod(finishedOn(book))).sort(byFinish)
   const years = period === 'all' ? readingYears(books) : [period]
 
   const byAuthor = new Map<string, LibraryBook[]>()
