@@ -1,8 +1,9 @@
 export type Tab = 'lecturas' | 'estadisticas'
 
-const ICONS: Record<Tab, string> = {
-  lecturas: 'M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z',
-  estadisticas: 'M5 20v-7M12 20V5M19 20v-10',
+const ICONS: Record<Tab | 'agregar', string> = {
+  lecturas: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5zM13 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5V3z',
+  agregar: 'M12 4v16M4 12h16',
+  estadisticas: 'M5 20v-9M12 20V4M19 20v-6',
 }
 
 interface Props {
@@ -10,12 +11,18 @@ interface Props {
   onAdd: () => void
 }
 
+function NavIcon({ path }: { path: string }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={path} />
+    </svg>
+  )
+}
+
 function NavLink({ tab, label, current }: { tab: Tab; label: string; current: Tab }) {
   return (
     <a href={`#${tab}`} className="nav-item" aria-current={tab === current ? 'page' : undefined}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d={ICONS[tab]} />
-      </svg>
+      <NavIcon path={ICONS[tab]} />
       {label}
     </a>
   )
@@ -26,10 +33,9 @@ export function BottomNav({ current, onAdd }: Props) {
     <nav className="glass nav" aria-label="Secciones">
       <div className="nav-bar">
         <NavLink tab="lecturas" label="Lecturas" current={current} />
-        <button type="button" className="nav-add" aria-label="Añadir lectura" onClick={onAdd}>
-          <svg width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-            <path d="M10 3v14M3 10h14" />
-          </svg>
+        <button type="button" className="nav-item" onClick={onAdd}>
+          <NavIcon path={ICONS.agregar} />
+          Agregar
         </button>
         <NavLink tab="estadisticas" label="Estadísticas" current={current} />
       </div>
