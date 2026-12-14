@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { BookCard } from '../components/BookCard'
+import { EditEditionModal } from '../components/EditEditionModal'
 import { EditReadModal } from '../components/EditReadModal'
 import { ProgressModal } from '../components/ProgressModal'
 import { ReadCard } from '../components/ReadCard'
@@ -12,23 +13,26 @@ type Section = 'leyendo' | 'leidos'
 interface Props {
   reading: LibraryBook[]
   finished: { year: number; books: LibraryBook[] }[]
+  authors: string[]
   onUpdateProgress: (id: string, page: number) => void
   onFinish: (book: LibraryBook) => void
   onChangeCover: (id: string, cover: string | null) => void
   onChangeHistory: (id: string, history: ProgressEntry[]) => void
-  onEditRead: (id: string, patch: BookOverride) => void
+  onEditBook: (id: string, patch: BookOverride) => void
   onRemove: (book: LibraryBook) => void
   onAdd: () => void
 }
 
-export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, onChangeCover, onChangeHistory, onEditRead, onRemove, onAdd }: Props) {
+export function ReadingScreen({ reading, finished, authors, onUpdateProgress, onFinish, onChangeCover, onChangeHistory, onEditBook, onRemove, onAdd }: Props) {
   const read = useMemo(() => finished.flatMap((group) => group.books), [finished])
   const colors = useMemo(() => coverColorsFor(reading.map((book) => book.id)), [reading])
   const readColors = useMemo(() => coverColorsFor(read.map((book) => book.id)), [read])
   const [section, setSection] = useState<Section>('leyendo')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingEditionId, setEditingEditionId] = useState<string | null>(null)
   const [editingReadId, setEditingReadId] = useState<string | null>(null)
   const editing = reading.find((book) => book.id === editingId)
+  const editingEdition = reading.find((book) => book.id === editingEditionId)
   const editingRead = read.find((book) => book.id === editingReadId)
 
   const sections: { id: Section; label: string; count: number }[] = [
@@ -39,7 +43,7 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
   const readingList = reading.length ? (
     <ul className="card-list">
       {reading.map((book) => (
-        <BookCard key={book.id} book={book} colors={colors.get(book.id)} onUpdate={() => setEditingId(book.id)} />
+        <BookCard key={book.id} book={book} colors={colors.get(book.id)} onUpdate={() => setEditingId(book.id)} onEditEdition={() => setEditingEditionId(book.id)} />
       ))}
     </ul>
   ) : (
@@ -115,6 +119,18 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
         />
       )}
 
+      {editingEdition && (
+        <EditEditionModal
+          key={editingEdition.id}
+          book={editingEdition}
+          authors={authors}
+          onClose={() => setEditingEditionId(null)}
+          onSave={(patch) => onEditBook(editingEdition.id, patch)}
+          onUpdateProgress={(page) => onUpdateProgress(editingEdition.id, page)}
+          onChangeCover={(cover) => onChangeCover(editingEdition.id, cover)}
+        />
+      )}
+
       {editingRead && (
         <EditReadModal
           key={editingRead.id}
@@ -122,7 +138,7 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
           colors={readColors.get(editingRead.id)}
           onClose={() => setEditingReadId(null)}
           onSave={(patch) => {
-            if (Object.keys(patch).length) onEditRead(editingRead.id, patch)
+            if (Object.keys(patch).length) onEditBook(editingRead.id, patch)
             setEditingReadId(null)
           }}
           onChangeCover={(cover) => onChangeCover(editingRead.id, cover)}

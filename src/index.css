@@ -385,6 +385,24 @@ select:focus-visible,
   font-weight: 500;
 }
 
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-actions > .btn {
+  flex: 1;
+}
+
+.card-edition {
+  width: 46px;
+  height: 46px;
+  border-color: var(--text-strong);
+  background: var(--text-strong);
+  color: var(--ink);
+}
+
 .empty {
   display: flex;
   flex-direction: column;

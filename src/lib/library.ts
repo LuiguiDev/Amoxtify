@@ -18,12 +18,33 @@ export function applyOverrides(
     const override = overrides[book.id] ?? {}
     if (override.removed) return []
     const shelf = override.shelf ?? book.shelf
+    const title = override.title ?? book.title
+    const author = override.author ?? book.author
+    const isbn = override.isbn === undefined ? book.isbn : override.isbn
+    const isbn13 = override.isbn13 === undefined ? book.isbn13 : override.isbn13
+    const coverId = override.coverId === undefined ? book.coverId : override.coverId
+    const pages = override.pages === undefined ? book.pages : override.pages
     const undatedPage = override.currentPage ?? progress[book.id]
     const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
     const history = [...(log[book.id] ?? undated)].sort(byDate)
-    const currentPage = shelf === 'read' ? book.pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, book.pages)
+    const currentPage = shelf === 'read' ? pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, pages)
     const rating = override.rating === undefined ? book.rating : override.rating
-    return { ...book, shelf, dateRead: override.dateRead ?? book.dateRead, rating, currentPage, history, cover: covers[book.id] ?? null }
+    return {
+      ...book,
+      title,
+      shortTitle: override.title === undefined ? book.shortTitle : shortTitle(title),
+      author,
+      isbn,
+      isbn13,
+      coverId,
+      pages,
+      shelf,
+      dateRead: override.dateRead ?? book.dateRead,
+      rating,
+      currentPage,
+      history,
+      cover: covers[book.id] ?? null,
+    }
   })
 }
 

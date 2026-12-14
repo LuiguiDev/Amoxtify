@@ -42,6 +42,12 @@ export interface BookOverride {
   dateRead?: string
   rating?: number | null
   removed?: boolean
+  title?: string
+  author?: string
+  isbn?: string | null
+  isbn13?: string | null
+  coverId?: number | null
+  pages?: number | null
 }
 
 export type Overrides = Record<string, BookOverride>

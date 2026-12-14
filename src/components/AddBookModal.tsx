@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { findAuthor } from '../lib/authors'
+import { useEffect, useRef, useState } from 'react'
 import { countLabel, formatNumber } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
-import { clampPage, createBook, isSameBook, newBookId } from '../lib/library'
+import { createBook, isSameBook, newBookId } from '../lib/library'
 import { MIN_QUERY_LENGTH, searchBooks } from '../lib/openLibrary'
 import type { Book, BookCandidate, BookDraft, LibraryBook } from '../lib/types'
 import { BookCover } from './BookCover'
-import { CoverPicker } from './CoverPicker'
+import { detailsFormFromDraft, type BookDetailsFormValue } from './bookDetails'
+import { BookDetailsForm } from './BookDetailsForm'
 import { Modal } from './Modal'
 
 const SEARCH_DELAY_MS = 350
@@ -23,19 +23,8 @@ interface Search {
   results: BookCandidate[] | null
 }
 
-interface Form extends Omit<BookDraft, 'pages'> {
-  pages: string
-  currentPage: string
-  cover: string | null
-}
-
-function toForm({ title, author, isbn, isbn13, coverId, pages }: Omit<BookDraft, 'id'>): Form {
-  return { id: newBookId(), title, author, isbn, isbn13, coverId, pages: pages ? String(pages) : '', currentPage: '', cover: null }
-}
-
-function positiveInt(value: string): number | null {
-  const n = Number.parseInt(value, 10)
-  return n > 0 ? n : null
+function toForm({ title, author, isbn, isbn13, coverId, pages }: Omit<BookDraft, 'id'>): BookDetailsFormValue {
+  return detailsFormFromDraft({ id: newBookId(), title, author, isbn, isbn13, coverId, pages })
 }
 
 function searchStatus(query: string, search: Search | null): string | null {
@@ -49,15 +38,13 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState<Search | null>(null)
-  const [form, setForm] = useState<Form | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [form, setForm] = useState<BookDetailsFormValue | null>(null)
   const trimmed = query.trim()
   const searchable = trimmed.length >= MIN_QUERY_LENGTH
   const pending = searchable && search?.query !== trimmed
   const results = searchable ? search?.results : null
   const status = searchStatus(trimmed, search)
   const searching = form === null
-  const groupedWith = form && findAuthor(form.author, authors)
 
   useEffect(() => {
     if (searching) inputRef.current?.focus()
@@ -79,24 +66,7 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
     }
   }, [searchable, trimmed])
 
-  const update = (changes: Partial<Form>) => setForm((current) => current && { ...current, ...changes })
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!form?.title.trim()) return
-    const pages = positiveInt(form.pages)
-    const author = findAuthor(form.author, authors) ?? form.author
-    try {
-      onAdd(createBook({ ...form, author, pages }), clampPage(positiveInt(form.currentPage) ?? 0, pages), form.cover)
-    } catch {
-      setError('No queda espacio para guardar la portada. Quítala o prueba con otra imagen.')
-    }
-  }
-
-  const back = () => {
-    setForm(null)
-    setError(null)
-  }
+  const back = () => setForm(null)
 
   return (
     <Modal labelledBy="add-book-title" className="modal--top" onClose={onClose}>
@@ -109,70 +79,15 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
       </header>
 
       {form ? (
-        <form className="add-form" onSubmit={submit}>
-          <div className="add-form-book">
-            <CoverPicker
-              book={{ ...form, shortTitle: shortTitle(form.title) }}
-              size="card"
-              onChange={(cover) => update({ cover })}
-              onError={setError}
-            />
-            <div className="add-form-fields">
-              <label className="field">
-                <span>Título</span>
-                <input required value={form.title} onChange={(event) => update({ title: event.target.value })} />
-              </label>
-              <label className="field">
-                <span>Autor</span>
-                <input
-                  value={form.author}
-                  list="library-authors"
-                  placeholder="Autor desconocido"
-                  autoComplete="off"
-                  onChange={(event) => update({ author: event.target.value })}
-                />
-                <datalist id="library-authors">
-                  {authors.map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
-                {groupedWith && groupedWith !== form.author.trim() && <span className="field-hint">Se agrupará con {groupedWith}</span>}
-              </label>
-            </div>
-          </div>
-          <div className="field-row">
-            <label className="field">
-              <span>Páginas</span>
-              <input type="number" inputMode="numeric" min={1} value={form.pages} onChange={(event) => update({ pages: event.target.value })} />
-            </label>
-            <label className="field">
-              <span>Página actual</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={positiveInt(form.pages) ?? undefined}
-                placeholder="0"
-                className="field-input--value"
-                value={form.currentPage}
-                onChange={(event) => update({ currentPage: event.target.value })}
-              />
-            </label>
-          </div>
-          {error && (
-            <p className="status" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="btn-row">
-            <button type="button" className="btn btn--ghost" onClick={back}>
-              Atrás
-            </button>
-            <button type="submit" className="btn btn--solid" disabled={!form.title.trim()}>
-              Añadir
-            </button>
-          </div>
-        </form>
+        <BookDetailsForm
+          key={form.id}
+          initialValue={form}
+          authors={authors}
+          cancelLabel="Atrás"
+          submitLabel="Añadir"
+          onCancel={back}
+          onSubmit={({ draft, currentPage, cover }) => onAdd(createBook(draft), currentPage, cover)}
+        />
       ) : (
         <>
           <label className="search">

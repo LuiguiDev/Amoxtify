@@ -94,6 +94,38 @@ describe('library', () => {
     expect(books).toHaveLength(CSV_BOOKS.length - 1)
   })
 
+  it('applies edited edition details and clamps progress to the new page count', () => {
+    const books = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {
+      [QUIJOTE]: {
+        title: 'Don Quijote: edición conmemorativa',
+        author: 'Miguel de Cervantes Saavedra',
+        isbn: '8467042483',
+        isbn13: '9788467042486',
+        coverId: 12345,
+        pages: 400,
+      },
+    }, {}, MOCK_HISTORY)
+    const quijote = byId(books, QUIJOTE)
+    expect(quijote).toMatchObject({
+      title: 'Don Quijote: edición conmemorativa',
+      shortTitle: 'Don Quijote',
+      author: 'Miguel de Cervantes Saavedra',
+      isbn: '8467042483',
+      isbn13: '9788467042486',
+      coverId: 12345,
+      pages: 400,
+      currentPage: 400,
+    })
+    expect(progressPercent(quijote)).toBe(100)
+  })
+
+  it('lets an added book without pages gain them later', () => {
+    const book = createBook({ id: 'local-1', title: 'Homo deus', author: 'Yuval Noah Harari', isbn: null, isbn13: null, coverId: null, pages: null })
+    const [edited] = applyOverrides([book], {}, { [book.id]: { pages: 320 } }, {}, { [book.id]: [{ date: '2026-12-08', page: 30 }] })
+    expect(edited).toMatchObject({ pages: 320, currentPage: 30 })
+    expect(progressPercent(edited)).toBe(9)
+  })
+
   it('splits and joins finish dates with an optional month', () => {
     expect(toYearMonth('2026-11-14')).toEqual({ year: 2026, month: 11 })
     expect(toYearMonth('2026')).toEqual({ year: 2026, month: null })

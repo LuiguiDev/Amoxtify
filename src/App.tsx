@@ -57,11 +57,12 @@ export default function App() {
         <ReadingScreen
           reading={reading}
           finished={finished}
+          authors={authors}
           onUpdateProgress={updateProgress}
           onFinish={finish}
           onChangeCover={setCover}
           onChangeHistory={setHistory}
-          onEditRead={updateBook}
+          onEditBook={updateBook}
           onRemove={remove}
           onAdd={() => setAdding(true)}
         />
