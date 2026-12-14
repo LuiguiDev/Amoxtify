@@ -4,7 +4,7 @@ import { MONTH_NAMES } from '../lib/format'
 import { fromYearMonth, todayIso, toYearMonth } from '../lib/library'
 import { finishedOn } from '../lib/stats'
 import type { BookOverride, LibraryBook } from '../lib/types'
-import { BookCover } from './BookCover'
+import { CoverPicker } from './CoverPicker'
 import { Modal } from './Modal'
 import { StarRating } from './StarRating'
 
@@ -16,9 +16,11 @@ interface Props {
   onClose: () => void
   onSave: (patch: BookOverride) => void
   onRemove: () => void
+  onChangeCover: (cover: string | null) => void
 }
 
-export function EditReadModal({ book, colors, onClose, onSave, onRemove }: Props) {
+export function EditReadModal({ book, colors, onClose, onSave, onRemove, onChangeCover }: Props) {
+  const [coverError, setCoverError] = useState<string | null>(null)
   const finished = toYearMonth(finishedOn(book) ?? todayIso())
   const [rating, setRating] = useState(book.rating ?? 0)
   const [year, setYear] = useState(finished.year)
@@ -39,7 +41,7 @@ export function EditReadModal({ book, colors, onClose, onSave, onRemove }: Props
   return (
     <Modal labelledBy="edit-read-title" onClose={onClose}>
       <div className="book-header">
-        <BookCover book={book} colors={colors} size="modal" photo />
+        <CoverPicker book={book} colors={colors} size="modal" onChange={onChangeCover} onError={setCoverError} />
         <header className="modal-header">
           <p className="eyebrow">Editar lectura</p>
           <h2 id="edit-read-title" className="modal-title">
@@ -48,6 +50,12 @@ export function EditReadModal({ book, colors, onClose, onSave, onRemove }: Props
           <p className="modal-meta">{book.author}</p>
         </header>
       </div>
+
+      {coverError && (
+        <p className="status" role="alert">
+          {coverError}
+        </p>
+      )}
 
       <form className="add-form" onSubmit={save}>
         <div className="field">

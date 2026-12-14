@@ -102,7 +102,6 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
         <ProgressModal
           key={editing.id}
           book={editing}
-          colors={colors.get(editing.id)}
           onClose={() => setEditingId(null)}
           onSave={(page) => {
             onUpdateProgress(editing.id, page)
@@ -112,7 +111,6 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
             onFinish(editing)
             setEditingId(null)
           }}
-          onChangeCover={(cover) => onChangeCover(editing.id, cover)}
           onChangeHistory={(history) => onChangeHistory(editing.id, history)}
         />
       )}
@@ -127,6 +125,7 @@ export function ReadingScreen({ reading, finished, onUpdateProgress, onFinish, o
             if (Object.keys(patch).length) onEditRead(editingRead.id, patch)
             setEditingReadId(null)
           }}
+          onChangeCover={(cover) => onChangeCover(editingRead.id, cover)}
           onRemove={() => {
             onRemove(editingRead)
             setEditingReadId(null)

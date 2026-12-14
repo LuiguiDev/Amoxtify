@@ -1,27 +1,22 @@
 import { useState, type CSSProperties } from 'react'
-import type { CoverColors } from '../lib/covers'
 import { countLabel, formatNumber } from '../lib/format'
 import { clampPage } from '../lib/library'
 import type { LibraryBook, ProgressEntry } from '../lib/types'
-import { CoverPicker } from './CoverPicker'
 import { HistoryEditor } from './HistoryEditor'
 import { Modal } from './Modal'
 
 interface Props {
   book: LibraryBook
-  colors?: CoverColors
   onClose: () => void
   onSave: (page: number) => void
   onFinish: () => void
-  onChangeCover: (cover: string | null) => void
   onChangeHistory: (history: ProgressEntry[]) => void
 }
 
-export function ProgressModal({ book, colors, onClose, onSave, onFinish, onChangeCover, onChangeHistory }: Props) {
+export function ProgressModal({ book, onClose, onSave, onFinish, onChangeHistory }: Props) {
   const [page, setPage] = useState(book.currentPage)
   const [savedPage, setSavedPage] = useState(book.currentPage)
   const [editingHistory, setEditingHistory] = useState(false)
-  const [coverError, setCoverError] = useState<string | null>(null)
   const total = book.pages
   const step = (delta: number) => setPage((current) => clampPage(current + delta, total))
 
@@ -44,13 +39,6 @@ export function ProgressModal({ book, colors, onClose, onSave, onFinish, onChang
         <HistoryEditor book={book} onChange={onChangeHistory} onDone={() => setEditingHistory(false)} />
       ) : (
         <>
-          <CoverPicker book={book} size="thumb" colors={colors} onChange={onChangeCover} onError={setCoverError} />
-          {coverError && (
-            <p className="status" role="alert">
-              {coverError}
-            </p>
-          )}
-
           <div className="stepper">
             <button type="button" className="icon-btn icon-btn--lg" aria-label="Una página menos" disabled={page <= 0} onClick={() => step(-1)}>
               −
@@ -61,7 +49,7 @@ export function ProgressModal({ book, colors, onClose, onSave, onFinish, onChang
               </output>
               {total !== null && <span className="stepper-total">de {formatNumber(total)} páginas</span>}
             </div>
-            <button type="button" className="icon-btn icon-btn--lg" aria-label="Una página más" disabled={total !== null && page >= total} onClick={() => step(1)}>
+            <button type="button" className="icon-btn icon-btn--lg" aria-label="Dos páginas más" disabled={total !== null && page >= total} onClick={() => step(2)}>
               +
             </button>
           </div>
@@ -87,7 +75,7 @@ export function ProgressModal({ book, colors, onClose, onSave, onFinish, onChang
             </div>
           )}
 
-          <button type="button" className="link-btn" onClick={() => setEditingHistory(true)}>
+          <button type="button" className="link-btn link-btn--muted" onClick={() => setEditingHistory(true)}>
             Historial · {countLabel(book.history.length, 'registro', 'registros')}
           </button>
 
