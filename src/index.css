@@ -211,13 +211,6 @@ select:focus-visible,
   background: none;
 }
 
-.icon-btn--lg {
-  width: 52px;
-  height: 52px;
-  font-size: 28px;
-  font-weight: 500;
-}
-
 .icon-btn:disabled {
   opacity: 0.35;
   cursor: default;
@@ -669,6 +662,11 @@ select:focus-visible,
   justify-content: space-between;
 }
 
+.stepper > .icon-btn {
+  font-size: 24px;
+  font-weight: 500;
+}
+
 .stepper-value {
   display: flex;
   flex-direction: column;
@@ -678,8 +676,12 @@ select:focus-visible,
 .stepper-number {
   font-family: var(--serif);
   font-weight: 700;
-  font-size: 84px;
+  font-size: 82px;
   line-height: 1;
+}
+
+.stepper-number--wide {
+  font-size: clamp(40px, calc(36vw - 68px), 82px);
 }
 
 .stepper-total {

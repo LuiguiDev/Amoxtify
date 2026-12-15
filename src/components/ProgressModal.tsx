@@ -40,16 +40,16 @@ export function ProgressModal({ book, onClose, onSave, onFinish, onChangeHistory
       ) : (
         <>
           <div className="stepper">
-            <button type="button" className="icon-btn icon-btn--lg" aria-label="Una página menos" disabled={page <= 0} onClick={() => step(-1)}>
+            <button type="button" className="icon-btn" aria-label="Una página menos" disabled={page <= 0} onClick={() => step(-1)}>
               −
             </button>
             <div className="stepper-value">
-              <output className="stepper-number gt gt--blue" htmlFor="progress-page">
+              <output className={`stepper-number gt gt--blue${page >= 1000 ? ' stepper-number--wide' : ''}`} htmlFor="progress-page">
                 {formatNumber(page)}
               </output>
               {total !== null && <span className="stepper-total">de {formatNumber(total)} páginas</span>}
             </div>
-            <button type="button" className="icon-btn icon-btn--lg" aria-label="Dos páginas más" disabled={total !== null && page >= total} onClick={() => step(2)}>
+            <button type="button" className="icon-btn" aria-label="Dos páginas más" disabled={total !== null && page >= total} onClick={() => step(2)}>
               +
             </button>
           </div>
