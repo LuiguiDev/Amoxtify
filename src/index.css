@@ -392,8 +392,7 @@ select:focus-visible,
   width: 46px;
   height: 46px;
   border-color: var(--text-strong);
-  background: var(--text-strong);
-  color: var(--ink);
+  color: var(--text-strong);
 }
 
 .empty {
