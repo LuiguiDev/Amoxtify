@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
 import { applyOverrides, createBook, currentlyReading, fromYearMonth, isSameBook, progressPercent, toYearMonth, withEntry } from './library'
-import { bestRatedAuthors, finishedByYear, pagesRead, periodPhrase, periodRange, readingSummary, readingYears, type Period } from './stats'
+import { bestRatedAuthors, finishedByYear, pagesRead, periodPhrase, periodRange, readingSummary, readingYears, yearlyTotals, type Period } from './stats'
 import type { BookOverride, LibraryBook, ProgressEntry } from './types'
 
 const library = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {}, {}, MOCK_HISTORY)
@@ -228,6 +228,29 @@ describe('readingSummary', () => {
     expect(periodPhrase(readingSummary(library, 'all'))).toBe('desde 2023')
     expect(periodRange(readingSummary(library, 'all'))).toBe('2023–2026')
     expect(periodRange(readingSummary(library, 2025))).toBe('2025')
+  })
+})
+
+describe('yearlyTotals', () => {
+  it('totals the books finished and pages read each year, oldest first', () => {
+    expect(yearlyTotals(library)).toEqual([
+      { year: 2023, books: 11, pages: 1745 },
+      { year: 2024, books: 9, pages: 2809 },
+      { year: 2025, books: 8, pages: 2115 },
+      { year: 2026, books: 3, pages: 321 },
+    ])
+    expect(yearlyTotals(library).reduce((sum, year) => sum + year.pages, 0)).toBe(readingSummary(library, 'all').pages)
+  })
+
+  it('fills the years without reads between the first and the last one', () => {
+    const books = applyOverrides(CSV_BOOKS, MOCK_PROGRESS, {}, {}, { [QUIJOTE]: [{ date: '2020-12-31', page: 20 }] })
+    expect(yearlyTotals(books).slice(0, 4)).toEqual([
+      { year: 2020, books: 0, pages: 20 },
+      { year: 2021, books: 0, pages: 0 },
+      { year: 2022, books: 0, pages: 0 },
+      { year: 2023, books: 11, pages: 1745 },
+    ])
+    expect(yearlyTotals([])).toEqual([])
   })
 })
 

@@ -1,8 +1,6 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
 import { STORY_SIZE } from '../config'
 import { downloadFile, renderStoryPng } from '../lib/exportStory'
-import { periodRange, type ReadingSummary } from '../lib/stats'
-import { Story } from './Story'
 
 type Status = 'idle' | 'working' | 'error'
 
@@ -27,22 +25,25 @@ function canShareImages(): boolean {
   }
 }
 
-export function StoryShare({ summary }: { summary: ReadingSummary }) {
+interface Props {
+  fileName: string
+  title: string
+  children: (ref: Ref<HTMLDivElement>) => ReactNode
+}
+
+export function StoryShare({ fileName, title, children }: Props) {
   const previewRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLDivElement>(null)
   const scale = useWidth(previewRef) / STORY_SIZE.width
   const [status, setStatus] = useState<Status>('idle')
   const [shareable] = useState(canShareImages)
-  const { period, from, to } = summary
 
   const exportStory = async () => {
     if (!storyRef.current) return
     setStatus('working')
     try {
-      const fileName = period === 'all' ? `mis-libros-${from}-${to}.png` : `mi-ano-en-libros-${period}.png`
       const file = await renderStoryPng(storyRef.current, fileName)
       if (shareable) {
-        const title = period === 'all' ? `Mis libros ${periodRange(summary)}` : `Mi año en libros ${period}`
         await navigator.share({ files: [file], title }).catch((error: unknown) => {
           if (error instanceof DOMException && error.name === 'NotAllowedError') downloadFile(file)
           else throw error
@@ -61,7 +62,7 @@ export function StoryShare({ summary }: { summary: ReadingSummary }) {
   return (
     <>
       <div ref={previewRef} className="story-preview" style={{ '--scale': scale } as CSSProperties}>
-        <Story ref={storyRef} summary={summary} />
+        {children(storyRef)}
       </div>
 
       <button type="button" className="btn btn--solid" disabled={working} onClick={exportStory}>

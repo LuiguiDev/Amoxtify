@@ -1,11 +1,12 @@
 import type { Ref } from 'react'
-import { PROFILE, STORY_BRAND } from '../config'
+import { STORY_BRAND } from '../config'
 import { coverColorsFor } from '../lib/covers'
 import { countLabel, formatNumber, formatRating } from '../lib/format'
 import { periodPhrase, periodRange, type ReadingSummary } from '../lib/stats'
 import { AuthorAvatar } from './AuthorAvatar'
 import { BookCover } from './BookCover'
 import { ProgressBar } from './ProgressBar'
+import { StoryProfile } from './StoryProfile'
 
 interface Props {
   summary: ReadingSummary
@@ -19,15 +20,7 @@ export function Story({ summary, ref }: Props) {
 
   return (
     <div ref={ref} className="story bg">
-      <div className="story-profile">
-        <div className="story-avatar">
-          <img src={PROFILE.photo} alt={`Foto de perfil de ${PROFILE.name}`} />
-        </div>
-        <div className="story-identity">
-          <p className="story-name">{PROFILE.name}</p>
-          <p className="story-handle">{PROFILE.handle}</p>
-        </div>
-      </div>
+      <StoryProfile />
 
       <div className="story-totals">
         <div className="story-books">

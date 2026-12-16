@@ -3,6 +3,7 @@
   --noise-tx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -0.44'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --accent: #6fa8ff;
   --accent-2: #e8b64c;
+  --accent-3: #f7a1c4;
   --text: #eaf0fb;
   --text-strong: #f3f6ff;
   --muted: #b4c2dc;
@@ -78,8 +79,8 @@ select:focus-visible,
 
 .gt {
   background-image: var(--noise-tx), var(--fill);
-  -webkit-background-clip: text;
-  background-clip: text;
+  -webkit-background-clip: text, text;
+  background-clip: text, text;
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
@@ -94,6 +95,10 @@ select:focus-visible,
 
 .gt--blue {
   --fill: linear-gradient(var(--accent), var(--accent));
+}
+
+.gt--pink {
+  --fill: linear-gradient(var(--accent-3), var(--accent-3));
 }
 
 .glass {
@@ -1583,4 +1588,116 @@ select:focus-visible,
   letter-spacing: 0.14em;
   font-weight: 600;
   text-transform: uppercase;
+}
+
+/* Trend story (1080 × 1920) */
+
+.trend-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  margin-top: 56px;
+}
+
+.trend-card {
+  margin-top: auto;
+}
+
+.trend-story > .story-footer {
+  margin-top: 0;
+}
+
+.trend-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 96px;
+}
+
+.trend-total {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trend-total-number {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 150px;
+  line-height: 1;
+}
+
+.trend-total-unit {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.year-chart {
+  --col: calc(920px / var(--columns));
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin: 0;
+}
+
+.year-chart-plot {
+  position: relative;
+  height: 480px;
+}
+
+.year-chart-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.year-chart-axes {
+  color: var(--text);
+}
+
+.year-chart-series--books {
+  color: var(--accent-2);
+}
+
+.year-chart-series--pages {
+  color: var(--accent-3);
+}
+
+.year-chart-years {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-chart-year {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.year-chart-years:has([aria-current]) > :not([aria-current]) {
+  opacity: 0.5;
+}
+
+.year-chart-label {
+  font-size: min(30px, calc(var(--col) * 0.3));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.year-chart-value {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: min(64px, calc(var(--col) * 0.45));
+  line-height: 1;
+}
+
+.year-chart-value--pages {
+  font-size: min(52px, calc(var(--col) * 0.3));
+}
+
+.year-chart-value + .year-chart-value {
+  font-size: min(40px, calc(var(--col) * 0.26));
 }

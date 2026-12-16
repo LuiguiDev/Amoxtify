@@ -60,6 +60,25 @@ export function finishedByYear(books: LibraryBook[]): { year: number; books: Lib
   return [...groups].map(([year, list]) => ({ year, books: list }))
 }
 
+export interface YearTotals {
+  year: number
+  books: number
+  pages: number
+}
+
+export function yearlyTotals(books: LibraryBook[]): YearTotals[] {
+  const years = readingYears(books)
+  const first = years.at(-1) ?? 0
+  return Array.from({ length: years.length && years[0] - first + 1 }, (_, index) => {
+    const year = first + index
+    return {
+      year,
+      books: books.filter((book) => inYear(finishedOn(book), year)).length,
+      pages: books.reduce((sum, book) => sum + pagesRead(book, year), 0),
+    }
+  })
+}
+
 function average(values: number[]): number | null {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null
 }
