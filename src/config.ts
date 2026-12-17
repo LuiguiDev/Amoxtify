@@ -6,6 +6,6 @@ export const PROFILE = {
   photo: profilePhoto,
 }
 
-export const STORY_BRAND = 'Amoxtify'
+export const STORY_BRAND = 'Amoxtlify'
 
 export const STORY_SIZE = { width: 1080, height: 1920 }
