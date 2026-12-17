@@ -40,13 +40,13 @@ export function TrendStory({ summary, years, metric, ref }: Props) {
             {metric !== 'pages' && (
               <div className="trend-total">
                 <p className="trend-total-number gt gt--gold">{formatNumber(books.length)}</p>
-                <p className="trend-total-unit">{books.length === 1 ? 'libro' : 'libros'}</p>
+                <p className="trend-total-unit">{books.length === 1 ? 'Libro' : 'Libros'}</p>
               </div>
             )}
             {metric !== 'books' && (
               <div className="trend-total">
                 <p className="trend-total-number gt gt--pink">{formatNumber(pages)}</p>
-                <p className="trend-total-unit">{pages === 1 ? 'página' : 'páginas'}</p>
+                <p className="trend-total-unit">{pages === 1 ? 'Página' : 'Páginas'}</p>
               </div>
             )}
           </div>

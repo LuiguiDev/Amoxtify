@@ -1607,22 +1607,37 @@ select:focus-visible,
   margin-top: 0;
 }
 
+.trend-chart .story-label,
+.trend-card .story-eyebrow {
+  font-size: 40px;
+}
+
+.trend-card .story-card-body {
+  gap: 36px;
+}
+
 .trend-totals {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   gap: 24px 96px;
 }
 
 .trend-total {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 24px;
+}
+
+.trend-total:last-child:not(:first-child) {
+  align-items: flex-end;
+  text-align: right;
 }
 
 .trend-total-number {
   font-family: var(--serif);
   font-weight: 700;
-  font-size: 150px;
+  font-size: 140px;
   line-height: 1;
 }
 
