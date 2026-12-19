@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { formatRating } from '../lib/format'
 
-const STAR = 'M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.9 1.05-6.13L3.1 9.27l6.15-.9z'
+export const STAR_PATH = 'M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.9 1.05-6.13L3.1 9.27l6.15-.9z'
 const STARS = [1, 2, 3, 4, 5]
 const MAX = 5
 const STEP = 0.5
@@ -20,7 +20,7 @@ const clampRating = (value: number) => Math.min(MAX, Math.max(STEP, value))
 export function StarIcon({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg className={className} style={style} viewBox="0 0 24 24" aria-hidden>
-      <path d={STAR} />
+      <path d={STAR_PATH} />
     </svg>
   )
 }

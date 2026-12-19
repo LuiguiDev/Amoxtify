@@ -112,3 +112,21 @@ export function isSameBook(a: Identity, b: Identity): boolean {
   if ([b.isbn, b.isbn13].some((isbn) => isbn && isbns.includes(isbn))) return true
   return normalize(shortTitle(a.title)) === normalize(shortTitle(b.title)) && normalize(a.author) === normalize(b.author)
 }
+
+export interface ReadingSpan {
+  start: string | null
+  end: string
+  days: number | null
+}
+
+const DAY_MS = 86_400_000
+
+const isFullDate = (date: string | null | undefined): date is string => date?.length === 10
+
+export function readingSpan(book: Pick<LibraryBook, 'history' | 'dateAdded' | 'dateRead'>, today = todayIso()): ReadingSpan {
+  const end = book.dateRead ?? today
+  const first = book.history[0]?.date ?? book.dateAdded
+  const start = isFullDate(first) && isFullDate(end) && first <= end ? first : null
+  const days = start ? Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS)) : null
+  return { start, end, days }
+}

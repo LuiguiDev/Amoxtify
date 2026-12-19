@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AddBookModal } from './components/AddBookModal'
 import { BottomNav, type Tab } from './components/BottomNav'
+import { FinishShareModal } from './components/FinishShareModal'
 import { RatingModal } from './components/RatingModal'
 import { Toast, type ToastMessage } from './components/Toast'
 import { useLibrary } from './hooks/useLibrary'
@@ -22,6 +23,8 @@ export default function App() {
   const [adding, setAdding] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const [rating, setRating] = useState<{ book: LibraryBook; undo: () => void } | null>(null)
+  const [sharing, setSharing] = useState<{ book: LibraryBook; undo: () => void } | null>(null)
+  const sharedBook = sharing && books.find((book) => book.id === sharing.book.id)
   const dismissToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
@@ -38,8 +41,14 @@ export default function App() {
   const rated = (value: number | null) => {
     if (!rating) return
     if (value !== null) updateBook(rating.book.id, { rating: value })
-    setToast({ message: `Terminaste «${rating.book.shortTitle}»`, undo: rating.undo })
+    setSharing(rating)
     setRating(null)
+  }
+
+  const shared = () => {
+    if (!sharing) return
+    setToast({ message: `Terminaste «${sharing.book.shortTitle}»`, undo: sharing.undo })
+    setSharing(null)
   }
 
   const remove = (book: LibraryBook) => setToast({ message: `Eliminaste «${book.shortTitle}»`, undo: removeBook(book.id) })
@@ -71,6 +80,7 @@ export default function App() {
       )}
       <BottomNav current={tab} onAdd={() => setAdding(true)} />
       {rating && <RatingModal key={rating.book.id} book={rating.book} onDone={rated} />}
+      {sharedBook && <FinishShareModal key={sharedBook.id} book={sharedBook} onClose={shared} />}
       {adding && <AddBookModal reading={reading} authors={authors} onClose={() => setAdding(false)} onAdd={add} />}
       {toast && <Toast toast={toast} onDismiss={dismissToast} />}
     </>

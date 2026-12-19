@@ -28,10 +28,11 @@ function canShareImages(): boolean {
 interface Props {
   fileName: string
   title: string
+  controls?: ReactNode
   children: (ref: Ref<HTMLDivElement>) => ReactNode
 }
 
-export function StoryShare({ fileName, title, children }: Props) {
+export function StoryShare({ fileName, title, controls, children }: Props) {
   const previewRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLDivElement>(null)
   const scale = useWidth(previewRef) / STORY_SIZE.width
@@ -64,6 +65,8 @@ export function StoryShare({ fileName, title, children }: Props) {
       <div ref={previewRef} className="story-preview" style={{ '--scale': scale } as CSSProperties}>
         {children(storyRef)}
       </div>
+
+      {controls}
 
       <button type="button" className="btn btn--solid" disabled={working} onClick={exportStory}>
         {working ? 'Generando…' : shareable ? 'Compartir historia' : 'Descargar imagen'}
