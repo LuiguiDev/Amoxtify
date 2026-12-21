@@ -1,14 +1,9 @@
-export type Tab = 'lecturas' | 'estadisticas'
+import { NavLink } from 'react-router'
 
-const ICONS: Record<Tab | 'agregar', string> = {
+const ICONS = {
   lecturas: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5zM13 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5V3z',
   agregar: 'M12 4v16M4 12h16',
   estadisticas: 'M5 20v-9M12 20V4M19 20v-6',
-}
-
-interface Props {
-  current: Tab
-  onAdd: () => void
 }
 
 function NavIcon({ path }: { path: string }) {
@@ -19,25 +14,22 @@ function NavIcon({ path }: { path: string }) {
   )
 }
 
-function NavLink({ tab, label, current }: { tab: Tab; label: string; current: Tab }) {
+function NavItem({ tab, label }: { tab: keyof typeof ICONS; label: string }) {
   return (
-    <a href={`#${tab}`} className="nav-item" aria-current={tab === current ? 'page' : undefined}>
+    <NavLink to={`/${tab}`} className="nav-item">
       <NavIcon path={ICONS[tab]} />
       {label}
-    </a>
+    </NavLink>
   )
 }
 
-export function BottomNav({ current, onAdd }: Props) {
+export function BottomNav() {
   return (
     <nav className="glass nav" aria-label="Secciones">
       <div className="nav-bar">
-        <NavLink tab="lecturas" label="Lecturas" current={current} />
-        <button type="button" className="nav-item" onClick={onAdd}>
-          <NavIcon path={ICONS.agregar} />
-          Agregar
-        </button>
-        <NavLink tab="estadisticas" label="Estadísticas" current={current} />
+        <NavItem tab="lecturas" label="Lecturas" />
+        <NavItem tab="agregar" label="Agregar" />
+        <NavItem tab="estadisticas" label="Estadísticas" />
       </div>
     </nav>
   )

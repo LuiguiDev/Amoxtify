@@ -1,35 +1,29 @@
 import { useState } from 'react'
+import { FinishStory } from '../components/FinishStory'
+import { StoryShare } from '../components/StoryShare'
 import { normalize } from '../lib/library'
 import type { LibraryBook } from '../lib/types'
-import { FinishStory } from './FinishStory'
-import { Modal } from './Modal'
-import { StoryShare } from './StoryShare'
 
 const OPINION_MAX_LENGTH = 120
 
-interface Props {
-  book: LibraryBook
-  onClose: () => void
-}
-
-export function FinishShareModal({ book, onClose }: Props) {
+export function FinishShareScreen({ book }: { book: LibraryBook }) {
   const [opinion, setOpinion] = useState('')
 
   return (
-    <Modal labelledBy="finish-share-title" className="modal--story" onClose={onClose}>
-      <div className="modal-header">
-        <p className="eyebrow">¡Felicidades!</p>
-        <h2 id="finish-share-title" className="modal-title">
-          Comparte tu lectura
-        </h2>
-      </div>
+    <div className="share-editor">
+      <header className="screen-header">
+        <h1 className="display gt gt--light">Comparte tu lectura</h1>
+      </header>
 
       <StoryShare
         fileName={`termine-${normalize(book.shortTitle).replaceAll(' ', '-') || 'libro'}.png`}
         title={`Terminé de leer «${book.shortTitle}»`}
         controls={
           <label className="field">
-            Tu opinión (opcional)
+            <span className="opinion-label">
+              Tu opinión (opcional)
+              <span>{opinion.length}/{OPINION_MAX_LENGTH}</span>
+            </span>
             <textarea
               rows={3}
               maxLength={OPINION_MAX_LENGTH}
@@ -42,6 +36,6 @@ export function FinishShareModal({ book, onClose }: Props) {
       >
         {(ref) => <FinishStory ref={ref} book={book} opinion={opinion} />}
       </StoryShare>
-    </Modal>
+    </div>
   )
 }

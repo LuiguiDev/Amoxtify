@@ -1,31 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useOutlet } from 'react-router'
+import { BookCover } from '../components/BookCover'
+import { detailsFormFromDraft } from '../components/bookDetails'
+import { BookDetailsForm } from '../components/BookDetailsForm'
+import { useApp } from '../hooks/useApp'
 import { countLabel, formatNumber } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
 import { createBook, isSameBook, newBookId } from '../lib/library'
 import { MIN_QUERY_LENGTH, searchBooks } from '../lib/openLibrary'
-import type { Book, BookCandidate, BookDraft, LibraryBook } from '../lib/types'
-import { BookCover } from './BookCover'
-import { detailsFormFromDraft, type BookDetailsFormValue } from './bookDetails'
-import { BookDetailsForm } from './BookDetailsForm'
-import { Modal } from './Modal'
+import type { BookCandidate, BookDraft } from '../lib/types'
 
 const SEARCH_DELAY_MS = 350
-
-interface Props {
-  reading: LibraryBook[]
-  authors: string[]
-  onClose: () => void
-  onAdd: (book: Book, currentPage: number, cover: string | null) => void
-}
 
 interface Search {
   query: string
   results: BookCandidate[] | null
 }
 
-function toForm({ title, author, isbn, isbn13, coverId, pages }: Omit<BookDraft, 'id'>): BookDetailsFormValue {
-  return detailsFormFromDraft({ id: newBookId(), title, author, isbn, isbn13, coverId, pages })
-}
+const EMPTY_BOOK = { title: '', author: '', isbn: null, isbn13: null, coverId: null, pages: null }
 
 function searchStatus(query: string, search: Search | null): string | null {
   if (query.length < MIN_QUERY_LENGTH) return null
@@ -34,17 +26,41 @@ function searchStatus(query: string, search: Search | null): string | null {
   return search.results.length ? countLabel(search.results.length, 'resultado', 'resultados') : `Sin resultados para «${query}».`
 }
 
-export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
+export function AddBookDetailsScreen() {
+  const { authors, startReading, setToast } = useApp()
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const [initialValue] = useState(() => detailsFormFromDraft({ ...(state?.draft ?? EMPTY_BOOK), id: newBookId() }))
+
+  return (
+    <BookDetailsForm
+      initialValue={initialValue}
+      authors={authors}
+      cancelLabel="Atrás"
+      submitLabel="Añadir"
+      onCancel={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
+      onSubmit={({ draft, currentPage, cover }) => {
+        const book = createBook(draft)
+        setToast({ message: `Añadiste «${book.shortTitle}»`, undo: startReading(book, currentPage, cover) })
+        navigate('/lecturas', { replace: true })
+      }}
+    />
+  )
+}
+
+export function AddBookScreen() {
+  const app = useApp()
+  const details = useOutlet(app)
+  const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState<Search | null>(null)
-  const [form, setForm] = useState<BookDetailsFormValue | null>(null)
   const trimmed = query.trim()
   const searchable = trimmed.length >= MIN_QUERY_LENGTH
   const pending = searchable && search?.query !== trimmed
   const results = searchable ? search?.results : null
   const status = searchStatus(trimmed, search)
-  const searching = form === null
+  const searching = !details
 
   useEffect(() => {
     if (searching) inputRef.current?.focus()
@@ -66,29 +82,17 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
     }
   }, [searchable, trimmed])
 
-  const back = () => setForm(null)
+  const select = (draft: Omit<BookDraft, 'id'>) => navigate('detalles', { state: { draft } })
 
   return (
-    <Modal labelledBy="add-book-title" className="modal--top" onClose={onClose}>
-      <header className="modal-header">
+    <main className="screen">
+      <header className="screen-header">
         <p className="eyebrow">Añadir lectura</p>
-        <h2 id="add-book-title" className="modal-title">
-          {form ? 'Detalles del libro' : '¿Qué estás leyendo?'}
-        </h2>
-        {!form && <p className="modal-meta">Busca por título, autor o ISBN en Open Library.</p>}
+        <h1 className="display gt gt--light">{searching ? '¿Qué estás leyendo?' : 'Detalles del libro'}</h1>
+        {searching && <p className="subtitle">Busca por título, autor o ISBN en Open Library.</p>}
       </header>
 
-      {form ? (
-        <BookDetailsForm
-          key={form.id}
-          initialValue={form}
-          authors={authors}
-          cancelLabel="Atrás"
-          submitLabel="Añadir"
-          onCancel={back}
-          onSubmit={({ draft, currentPage, cover }) => onAdd(createBook(draft), currentPage, cover)}
-        />
-      ) : (
+      {details ?? (
         <>
           <label className="search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -116,10 +120,10 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
           {results && results.length > 0 && (
             <ul className="results" aria-busy={pending}>
               {results.map((candidate) => {
-                const alreadyReading = reading.some((book) => isSameBook(book, candidate))
+                const alreadyReading = app.reading.some((book) => isSameBook(book, candidate))
                 return (
                   <li key={candidate.key}>
-                    <button type="button" className="result" disabled={alreadyReading} onClick={() => setForm(toForm(candidate))}>
+                    <button type="button" className="result" disabled={alreadyReading} onClick={() => select(candidate)}>
                       <span aria-hidden>
                         <BookCover book={{ ...candidate, id: candidate.key, shortTitle: shortTitle(candidate.title) }} size="thumb" photo />
                       </span>
@@ -137,15 +141,11 @@ export function AddBookModal({ reading, authors, onClose, onAdd }: Props) {
             </ul>
           )}
 
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => setForm(toForm({ title: searchable ? trimmed : '', author: '', isbn: null, isbn13: null, coverId: null, pages: null }))}
-          >
+          <button type="button" className="link-btn" onClick={() => select({ ...EMPTY_BOOK, title: searchable ? trimmed : '' })}>
             ¿No lo encuentras? Añádelo a mano
           </button>
         </>
       )}
-    </Modal>
+    </main>
   )
 }

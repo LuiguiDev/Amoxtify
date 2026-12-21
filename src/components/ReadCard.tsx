@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { CoverColors } from '../lib/covers'
 import { formatMonthYear, formatRating } from '../lib/format'
 import { finishedOn } from '../lib/stats'
@@ -8,10 +9,9 @@ import { StarIcon } from './StarRating'
 interface Props {
   book: LibraryBook
   colors?: CoverColors
-  onEdit: () => void
 }
 
-export function ReadCard({ book, colors, onEdit }: Props) {
+export function ReadCard({ book, colors }: Props) {
   const finished = finishedOn(book)
 
   return (
@@ -29,11 +29,11 @@ export function ReadCard({ book, colors, onEdit }: Props) {
           {formatRating(book.rating)}
         </p>
       )}
-      <button type="button" className="icon-btn read-card-edit" aria-label={`Editar «${book.shortTitle}»`} onClick={onEdit}>
+      <Link className="icon-btn read-card-edit" aria-label={`Editar «${book.shortTitle}»`} to={`/lecturas/${book.id}/editar`} state={{ fromList: true }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16zM13.5 6.5l4 4" />
         </svg>
-      </button>
+      </Link>
     </li>
   )
 }

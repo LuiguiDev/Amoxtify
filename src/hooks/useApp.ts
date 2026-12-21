@@ -1,0 +1,26 @@
+import { useCallback, useMemo, useState } from 'react'
+import { useOutletContext } from 'react-router'
+import type { ToastMessage } from '../components/Toast'
+import { authorNames } from '../lib/authors'
+import { coverColorsFor } from '../lib/covers'
+import { currentlyReading } from '../lib/library'
+import { finishedByYear } from '../lib/stats'
+import { useLibrary } from './useLibrary'
+
+export function useAppState() {
+  const library = useLibrary()
+  const { books } = library
+  const reading = useMemo(() => currentlyReading(books), [books])
+  const finished = useMemo(() => finishedByYear(books), [books])
+  const read = useMemo(() => finished.flatMap((group) => group.books), [finished])
+  const readColors = useMemo(() => coverColorsFor(read.map((book) => book.id)), [read])
+  const authors = useMemo(() => authorNames(books), [books])
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+  const dismissToast = useCallback(() => setToast(null), [])
+
+  return { ...library, reading, finished, read, readColors, authors, toast, setToast, dismissToast }
+}
+
+export function useApp() {
+  return useOutletContext<ReturnType<typeof useAppState>>()
+}

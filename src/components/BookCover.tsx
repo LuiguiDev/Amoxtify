@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { coverColors, openLibraryCoverUrl, type CoverColors } from '../lib/covers'
 import type { LibraryBook } from '../lib/types'
 
-const MAX_WORD_LENGTH = { thumb: 7, modal: 7, card: 8, story: 9, feature: 9, hero: 10 }
+const MAX_WORD_LENGTH = { thumb: 7, card: 8, story: 9, feature: 9, hero: 10 }
 
 type Size = keyof typeof MAX_WORD_LENGTH
 

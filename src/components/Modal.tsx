@@ -2,12 +2,11 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode }
 
 interface Props {
   labelledBy: string
-  className?: string
   onClose: () => void
   children: ReactNode
 }
 
-export function Modal({ labelledBy, className, onClose, children }: Props) {
+export function Modal({ labelledBy, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const pressedBackdrop = useRef(false)
 
@@ -27,7 +26,7 @@ export function Modal({ labelledBy, className, onClose, children }: Props) {
   return (
     <dialog
       ref={dialogRef}
-      className={className ? `modal ${className}` : 'modal'}
+      className="modal"
       aria-labelledby={labelledBy}
       onClose={onClose}
       onPointerDown={onPointerDown}

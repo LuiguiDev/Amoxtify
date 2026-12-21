@@ -1,25 +1,23 @@
 import { useState, type FormEvent } from 'react'
+import { CoverPicker } from '../components/CoverPicker'
+import { StarRating } from '../components/StarRating'
 import type { CoverColors } from '../lib/covers'
 import { MONTH_NAMES } from '../lib/format'
 import { fromYearMonth, todayIso, toYearMonth } from '../lib/library'
 import { finishedOn } from '../lib/stats'
 import type { BookOverride, LibraryBook } from '../lib/types'
-import { CoverPicker } from './CoverPicker'
-import { Modal } from './Modal'
-import { StarRating } from './StarRating'
 
 const YEARS_BACK = 30
 
 interface Props {
   book: LibraryBook
   colors?: CoverColors
-  onClose: () => void
   onSave: (patch: BookOverride) => void
   onRemove: () => void
   onChangeCover: (cover: string | null) => void
 }
 
-export function EditReadModal({ book, colors, onClose, onSave, onRemove, onChangeCover }: Props) {
+export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }: Props) {
   const [coverError, setCoverError] = useState<string | null>(null)
   const finished = toYearMonth(finishedOn(book) ?? todayIso())
   const [rating, setRating] = useState(book.rating ?? 0)
@@ -39,15 +37,13 @@ export function EditReadModal({ book, colors, onClose, onSave, onRemove, onChang
   }
 
   return (
-    <Modal labelledBy="edit-read-title" onClose={onClose}>
+    <>
+      <h1 className="display gt gt--light">Editar lectura</h1>
       <div className="book-header">
-        <CoverPicker book={book} colors={colors} size="modal" onChange={onChangeCover} onError={setCoverError} />
-        <header className="modal-header">
-          <p className="eyebrow">Editar lectura</p>
-          <h2 id="edit-read-title" className="modal-title">
-            {book.shortTitle}
-          </h2>
-          <p className="modal-meta">{book.author}</p>
+        <CoverPicker book={book} colors={colors} size="card" onChange={onChangeCover} onError={setCoverError} />
+        <header className="screen-header">
+          <h2 className="book-title">{book.shortTitle}</h2>
+          <p className="subtitle">{book.author}</p>
         </header>
       </div>
 
@@ -96,6 +92,6 @@ export function EditReadModal({ book, colors, onClose, onSave, onRemove, onChang
           </button>
         </div>
       </form>
-    </Modal>
+    </>
   )
 }

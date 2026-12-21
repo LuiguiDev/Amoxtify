@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { CoverColors } from '../lib/covers'
 import { formatNumber } from '../lib/format'
 import { progressPercent } from '../lib/library'
@@ -9,10 +10,9 @@ interface Props {
   book: LibraryBook
   colors?: CoverColors
   onUpdate: () => void
-  onEditEdition: () => void
 }
 
-export function BookCard({ book, colors, onUpdate, onEditEdition }: Props) {
+export function BookCard({ book, colors, onUpdate }: Props) {
   const percent = progressPercent(book)
 
   return (
@@ -40,13 +40,13 @@ export function BookCard({ book, colors, onUpdate, onEditEdition }: Props) {
         </p>
       </div>
       <div className="card-actions">
-        <button type="button" className="icon-btn card-edition" aria-label={`Cambiar la edición de «${book.shortTitle}»`} onClick={onEditEdition}>
+        <Link className="icon-btn card-edition" aria-label={`Cambiar la edición de «${book.shortTitle}»`} to={`/lecturas/${book.id}/edicion`} state={{ fromList: true }}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 7a2 2 0 0 0-2 2v11" />
             <path d="M5.803 18H5a2 2 0 0 0 0 4h9.5a.5.5 0 0 0 .5-.5V21" />
             <path d="M9 15V4a2 2 0 0 1 2-2h9.5a.5.5 0 0 1 .5.5v14a.5.5 0 0 1-.5.5H11a2 2 0 0 1 0-4h10" />
           </svg>
-        </button>
+        </Link>
         <button type="button" className="btn btn--outline" onClick={onUpdate}>
           Actualizar progreso
         </button>

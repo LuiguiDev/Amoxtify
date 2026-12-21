@@ -4,7 +4,7 @@ import { BookCover, type CoverBook } from './BookCover'
 
 interface Props {
   book: CoverBook
-  size: 'thumb' | 'modal' | 'card'
+  size: 'thumb' | 'card'
   colors?: CoverColors
   onChange: (cover: string | null) => void
   onError: (message: string | null) => void

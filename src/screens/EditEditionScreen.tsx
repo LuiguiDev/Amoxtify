@@ -1,18 +1,17 @@
+import { detailsFormFromBook, type BookDetailsSubmission } from '../components/bookDetails'
+import { BookDetailsForm } from '../components/BookDetailsForm'
 import type { BookOverride, LibraryBook } from '../lib/types'
-import { detailsFormFromBook, type BookDetailsSubmission } from './bookDetails'
-import { BookDetailsForm } from './BookDetailsForm'
-import { Modal } from './Modal'
 
 interface Props {
   book: LibraryBook
   authors: string[]
-  onClose: () => void
+  onBack: () => void
   onSave: (patch: BookOverride) => void
   onUpdateProgress: (page: number) => void
   onChangeCover: (cover: string | null) => void
 }
 
-export function EditEditionModal({ book, authors, onClose, onSave, onUpdateProgress, onChangeCover }: Props) {
+export function EditEditionScreen({ book, authors, onBack, onSave, onUpdateProgress, onChangeCover }: Props) {
   const save = ({ draft, currentPage, cover }: BookDetailsSubmission) => {
     if (cover !== book.cover) onChangeCover(cover)
 
@@ -26,27 +25,23 @@ export function EditEditionModal({ book, authors, onClose, onSave, onUpdateProgr
 
     if (Object.keys(patch).length) onSave(patch)
     if (currentPage !== book.currentPage) onUpdateProgress(currentPage)
-    onClose()
+    onBack()
   }
 
   return (
-    <Modal labelledBy="edit-edition-title" className="modal--top" onClose={onClose}>
-      <header className="modal-header">
-        <p className="eyebrow">Editar edición</p>
-        <h2 id="edit-edition-title" className="modal-title">
-          Detalles del libro
-        </h2>
+    <>
+      <header className="screen-header">
+        <h1 className="display gt gt--light">Editar edición</h1>
       </header>
 
       <BookDetailsForm
-        key={book.id}
         initialValue={detailsFormFromBook(book)}
         authors={authors}
-        cancelLabel="Atrás"
+        cancelLabel="Cancelar"
         submitLabel="Actualizar"
-        onCancel={onClose}
+        onCancel={onBack}
         onSubmit={save}
       />
-    </Modal>
+    </>
   )
 }

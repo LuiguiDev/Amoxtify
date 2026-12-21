@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { AuthorRanking } from '../components/AuthorRanking'
 import { Story } from '../components/Story'
 import { StoryShare } from '../components/StoryShare'
 import { YearTrend } from '../components/YearTrend'
+import { useApp } from '../hooks/useApp'
 import { countLabel } from '../lib/format'
 import { periodPhrase, periodRange, readingSummary, readingYears, type Period } from '../lib/stats'
-import type { LibraryBook } from '../lib/types'
 
 type Section = 'resumen' | 'evolucion' | 'autores'
 
@@ -15,12 +16,13 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: 'autores', label: 'Autores' },
 ]
 
-export function StatsScreen({ books }: { books: LibraryBook[] }) {
+export function StatsScreen({ section }: { section: Section }) {
+  const { books } = useApp()
   const years = useMemo(() => readingYears(books), [books])
-  const [selectedPeriod, setSelectedPeriod] = useState<Period>('all')
-  const period = selectedPeriod === 'all' || years.includes(selectedPeriod) ? selectedPeriod : 'all'
+  const [params, setParams] = useSearchParams()
+  const selectedYear = Number(params.get('anio'))
+  const period: Period = years.includes(selectedYear) ? selectedYear : 'all'
   const summary = useMemo(() => readingSummary(books, period), [books, period])
-  const [section, setSection] = useState<Section>('resumen')
   const { from, to } = summary
 
   return (
@@ -36,7 +38,13 @@ export function StatsScreen({ books }: { books: LibraryBook[] }) {
       {years.length > 1 && (
         <div className="chips" role="group" aria-label="Periodo">
           {(['all', ...years] as const).map((option) => (
-            <button key={option} type="button" className="chip" aria-pressed={option === period} onClick={() => setSelectedPeriod(option)}>
+            <button
+              key={option}
+              type="button"
+              className="chip"
+              aria-pressed={option === period}
+              onClick={() => setParams(option === 'all' ? {} : { anio: String(option) }, { replace: true, preventScrollReset: true })}
+            >
               {option === 'all' ? 'Siempre' : option}
             </button>
           ))}
@@ -45,18 +53,17 @@ export function StatsScreen({ books }: { books: LibraryBook[] }) {
 
       <div className="tabs" role="tablist" aria-label="Estadísticas">
         {SECTIONS.map((option) => (
-          <button
+          <Link
             key={option.id}
             id={`tab-${option.id}`}
-            type="button"
+            to={{ pathname: option.id === 'resumen' ? '/estadisticas' : `/estadisticas/${option.id}`, search: params.toString() }}
             role="tab"
             className="tab"
             aria-selected={option.id === section}
             aria-controls="stats-panel"
-            onClick={() => setSection(option.id)}
           >
             {option.label}
-          </button>
+          </Link>
         ))}
       </div>
 
