@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { BackLink } from '../components/BackLink'
 import { useApp } from '../hooks/useApp'
+import { useBack } from '../hooks/useBack'
 import { EditEditionScreen } from './EditEditionScreen'
 import { EditReadScreen } from './EditReadScreen'
 import { FinishShareScreen } from './FinishShareScreen'
@@ -16,24 +18,16 @@ export function BookScreen({ action }: { action: Action }) {
   const { reading, read, readColors, authors, updateProgress, updateBook, setCover, removeBook, setToast } = useApp()
   const book = (action === 'edicion' ? reading : read).find((item) => item.id === bookId)
   const fallback = action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
+  const back = useBack(fallback)
   // Removing the book invalidates the route before the browser finishes going back.
   if (removing) return null
   if (!book) return <Navigate replace to={fallback} />
 
-  const back = () => {
-    if (state?.fromList) navigate(-1)
-    else navigate(fallback, { replace: true })
-  }
   const changeCover = (cover: string | null) => setCover(book.id, cover)
 
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
-      <button type="button" className="back-link" onClick={back}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M20 12H4m7-7-7 7 7 7" />
-        </svg>
-        {action === 'editar' ? 'Leídos' : 'Lecturas'}
-      </button>
+      <BackLink label={action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
 
       {action === 'edicion' && (
         <EditEditionScreen

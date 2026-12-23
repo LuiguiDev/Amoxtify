@@ -1,14 +1,14 @@
-import { PROFILE } from '../config'
+import { useApp } from '../hooks/useApp'
+import { ProfilePhoto } from './ProfilePhoto'
 
 export function StoryProfile() {
+  const { profile } = useApp()
   return (
     <div className="story-profile">
-      <div className="story-avatar">
-        <img src={PROFILE.photo} alt={`Foto de perfil de ${PROFILE.name}`} />
-      </div>
+      <ProfilePhoto profile={profile} className="story-avatar" />
       <div className="story-identity">
-        <p className="story-name">{PROFILE.name}</p>
-        <p className="story-handle">{PROFILE.handle}</p>
+        <p className="story-name">{profile.name}</p>
+        {profile.handle && <p className="story-handle">{profile.handle}</p>}
       </div>
     </div>
   )

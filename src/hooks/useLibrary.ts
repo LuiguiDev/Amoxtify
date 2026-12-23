@@ -2,25 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
 import { unifyAuthors } from '../lib/authors'
 import { applyOverrides, todayIso, withEntry } from '../lib/library'
+import { loadRecord, readStorage } from '../lib/storage'
 import type { Book, BookOverride, Covers, Overrides, ProgressEntry, ProgressLog } from '../lib/types'
 
 const OVERRIDES_KEY = 'lecturas:overrides:v1'
 const ADDED_BOOKS_KEY = 'lecturas:added:v1'
 const COVERS_KEY = 'lecturas:covers:v1'
 const HISTORY_KEY = 'lecturas:history:v1'
-
-function readStorage(key: string): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null')
-  } catch {
-    return null
-  }
-}
-
-function loadRecord<T>(key: string): Record<string, T> {
-  const saved = readStorage(key)
-  return saved && typeof saved === 'object' && !Array.isArray(saved) ? (saved as Record<string, T>) : {}
-}
 
 const loadOverrides = (): Overrides => loadRecord<BookOverride>(OVERRIDES_KEY)
 

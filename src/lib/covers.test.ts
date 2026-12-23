@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coverColors, coverColorsFor, coverCrop, openLibraryAuthorPhotoUrl, openLibraryCoverUrl } from './covers'
+import { coverColors, coverColorsFor, coverCrop, openLibraryAuthorPhotoUrl, openLibraryCoverUrl, PROFILE_PHOTO_SIZE } from './covers'
 
 describe('cover colors', () => {
   it('is stable per book', () => {
@@ -39,5 +39,10 @@ describe('coverCrop', () => {
   it('crops the center of images with another shape, as the covers are shown', () => {
     expect(coverCrop(4000, 3000)).toEqual({ sx: 1000, sy: 0, sw: 2000, sh: 3000, width: 400, height: 600 })
     expect(coverCrop(200, 400)).toEqual({ sx: 0, sy: 50, sw: 200, sh: 300, width: 200, height: 300 })
+  })
+
+  it('crops profile photos to a square', () => {
+    expect(coverCrop(3000, 4000, PROFILE_PHOTO_SIZE)).toEqual({ sx: 0, sy: 500, sw: 3000, sh: 3000, width: 320, height: 320 })
+    expect(coverCrop(400, 200, PROFILE_PHOTO_SIZE)).toEqual({ sx: 100, sy: 0, sw: 200, sh: 200, width: 200, height: 200 })
   })
 })

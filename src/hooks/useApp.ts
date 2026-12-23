@@ -4,21 +4,41 @@ import type { ToastMessage } from '../components/Toast'
 import { authorNames } from '../lib/authors'
 import { coverColorsFor } from '../lib/covers'
 import { currentlyReading } from '../lib/library'
+import { favoriteBooks } from '../lib/profile'
 import { finishedByYear } from '../lib/stats'
 import { useLibrary } from './useLibrary'
+import { useProfile } from './useProfile'
 
 export function useAppState() {
   const library = useLibrary()
   const { books } = library
+  const { profile, saveProfile, favoriteIds, saveFavorites } = useProfile()
   const reading = useMemo(() => currentlyReading(books), [books])
   const finished = useMemo(() => finishedByYear(books), [books])
   const read = useMemo(() => finished.flatMap((group) => group.books), [finished])
   const readColors = useMemo(() => coverColorsFor(read.map((book) => book.id)), [read])
+  const shelf = useMemo(() => [...read, ...reading], [read, reading])
+  const favorites = useMemo(() => favoriteBooks(shelf, favoriteIds), [shelf, favoriteIds])
   const authors = useMemo(() => authorNames(books), [books])
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const dismissToast = useCallback(() => setToast(null), [])
 
-  return { ...library, reading, finished, read, readColors, authors, toast, setToast, dismissToast }
+  return {
+    ...library,
+    profile,
+    saveProfile,
+    reading,
+    finished,
+    read,
+    readColors,
+    shelf,
+    favorites,
+    saveFavorites,
+    authors,
+    toast,
+    setToast,
+    dismissToast,
+  }
 }
 
 export function useApp() {

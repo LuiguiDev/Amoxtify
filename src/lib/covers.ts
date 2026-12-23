@@ -50,7 +50,9 @@ export function openLibraryAuthorPhotoUrl(authorKey: string, size: CoverSize = '
 
 export const CUSTOM_COVER_SIZE = { width: 400, height: 600 }
 
-const CUSTOM_COVER_QUALITY = 0.85
+export const PROFILE_PHOTO_SIZE = { width: 320, height: 320 }
+
+const CUSTOM_IMAGE_QUALITY = 0.85
 
 export interface CoverCrop {
   sx: number
@@ -61,20 +63,24 @@ export interface CoverCrop {
   height: number
 }
 
-export function coverCrop(width: number, height: number): CoverCrop {
-  const ratio = CUSTOM_COVER_SIZE.width / CUSTOM_COVER_SIZE.height
+export function coverCrop(width: number, height: number, size = CUSTOM_COVER_SIZE): CoverCrop {
+  const ratio = size.width / size.height
   const [sw, sh] = width / height > ratio ? [height * ratio, height] : [width, width / ratio]
-  const scale = Math.min(1, CUSTOM_COVER_SIZE.width / sw)
+  const scale = Math.min(1, size.width / sw)
   return { sx: (width - sw) / 2, sy: (height - sh) / 2, sw, sh, width: Math.round(sw * scale), height: Math.round(sh * scale) }
 }
 
-export async function customCoverFromFile(file: Blob): Promise<string> {
+async function croppedImage(file: Blob, size: typeof CUSTOM_COVER_SIZE): Promise<string> {
   const image = await createImageBitmap(file)
-  const { sx, sy, sw, sh, width, height } = coverCrop(image.width, image.height)
+  const { sx, sy, sw, sh, width, height } = coverCrop(image.width, image.height, size)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   canvas.getContext('2d')?.drawImage(image, sx, sy, sw, sh, 0, 0, width, height)
   image.close()
-  return canvas.toDataURL('image/jpeg', CUSTOM_COVER_QUALITY)
+  return canvas.toDataURL('image/jpeg', CUSTOM_IMAGE_QUALITY)
 }
+
+export const customCoverFromFile = (file: Blob) => croppedImage(file, CUSTOM_COVER_SIZE)
+
+export const profilePhotoFromFile = (file: Blob) => croppedImage(file, PROFILE_PHOTO_SIZE)

@@ -53,3 +53,9 @@ export interface BookOverride {
 export type Overrides = Record<string, BookOverride>
 
 export type Covers = Record<string, string>
+
+export interface Profile {
+  name: string
+  handle: string
+  photo: string | null
+}

@@ -267,6 +267,17 @@ select:focus-visible,
   line-height: 1.1;
 }
 
+.cover--favorite {
+  --lines: 6;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: clamp(9px, 2.9vw, 12px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .cover--card {
   --lines: 6;
   width: 92px;
@@ -1271,6 +1282,217 @@ select:focus-visible,
   color: var(--accent-2);
 }
 
+/* Profile */
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.profile-photo {
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.profile-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo > .profile-photo-bundled {
+  transform: scale(1.2);
+}
+
+.profile-avatar {
+  width: 92px;
+  height: 92px;
+  border: 3px solid var(--accent-2);
+}
+
+.profile-avatar--large {
+  width: 128px;
+  height: 128px;
+}
+
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-name {
+  --lines: 3;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 7.4vw, 30px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.profile-handle {
+  font-size: 15px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.profile-edit {
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-color: rgba(255, 255, 255, 0.3);
+  color: inherit;
+  font-size: 13px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-note,
+.section-action {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.section-note {
+  font-size: clamp(11.5px, 3.4vw, 13px);
+  text-align: right;
+}
+
+.section-action {
+  margin: -14px -12px;
+  padding: 14px 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.favorites {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
+  background: rgba(6, 10, 28, 0.4);
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.favorite-slot {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+
+.favorite-remove {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: var(--ink);
+}
+
+.favorites-screen {
+  min-height: 100svh;
+  gap: 18px;
+}
+
+.favorites-screen .btn--ghost {
+  background: rgba(6, 10, 28, 0.58);
+}
+
+.favorites-results {
+  flex: 1 1 240px;
+}
+
+.favorites-results.results {
+  max-height: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: 24px;
+  border: 1.5px solid var(--line);
+}
+
+.favorites-results .result {
+  border-radius: 18px;
+}
+
+.favorite-option > .result-info {
+  flex: 1;
+}
+
+.favorite-option[aria-pressed='true'] {
+  background: rgba(232, 182, 76, 0.12);
+}
+
+.favorite-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--accent-2);
+}
+
+.favorite-star {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.favorite-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: transparent;
+}
+
+.favorite-option[aria-pressed='true'] > .favorite-check {
+  border-color: var(--accent-2);
+  background: var(--accent-2);
+  color: var(--ink);
+}
+
 /* Stats screen */
 
 .chips {
@@ -1573,17 +1795,7 @@ select:focus-visible,
 .story-avatar {
   width: 112px;
   height: 112px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 50%;
   border: 3px solid var(--accent-2);
-}
-
-.story-avatar > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.2);
 }
 
 .story-identity {

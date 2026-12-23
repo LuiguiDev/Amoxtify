@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { detailsFormFromDraft } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
+import { SearchField } from '../components/SearchField'
 import { useApp } from '../hooks/useApp'
 import { countLabel, formatNumber } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
@@ -94,22 +95,7 @@ export function AddBookScreen() {
 
       {details ?? (
         <>
-          <label className="search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-            <input
-              ref={inputRef}
-              type="search"
-              value={query}
-              placeholder="Título, autor o ISBN"
-              aria-label="Buscar libro"
-              autoComplete="off"
-              enterKeyHint="search"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
+          <SearchField ref={inputRef} value={query} label="Buscar libro" placeholder="Título, autor o ISBN" onChange={setQuery} />
 
           {status && (
             <p className="status" role="status">

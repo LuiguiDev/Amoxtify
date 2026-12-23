@@ -6,6 +6,8 @@ import './index.css'
 import App, { MainLayout, Start } from './App'
 import { AddBookDetailsScreen, AddBookScreen } from './screens/AddBookScreen'
 import { BookScreen } from './screens/BookScreen'
+import { EditProfileScreen } from './screens/EditProfileScreen'
+import { FavoritesScreen } from './screens/FavoritesScreen'
 import { ReadingScreen } from './screens/ReadingScreen'
 import { StatsScreen } from './screens/StatsScreen'
 
@@ -39,6 +41,8 @@ const router = createBrowserRouter([
           { path: 'compartir', element: <BookScreen action="compartir" /> },
         ],
       },
+      { path: 'estadisticas/perfil', Component: EditProfileScreen },
+      { path: 'estadisticas/favoritos', Component: FavoritesScreen },
       { path: '*', element: <Navigate replace to="/lecturas" /> },
     ],
   },

@@ -1,12 +1,13 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AuthorRanking } from '../components/AuthorRanking'
+import { ProfileSection } from '../components/ProfileSection'
 import { Story } from '../components/Story'
 import { StoryShare } from '../components/StoryShare'
 import { YearTrend } from '../components/YearTrend'
 import { useApp } from '../hooks/useApp'
 import { countLabel } from '../lib/format'
-import { periodPhrase, periodRange, readingSummary, readingYears, type Period } from '../lib/stats'
+import { periodRange, readingSummary, readingYears, type Period } from '../lib/stats'
 
 type Section = 'resumen' | 'evolucion' | 'autores'
 
@@ -27,29 +28,32 @@ export function StatsScreen({ section }: { section: Section }) {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <p className="eyebrow">Historial de lecturas</p>
-        <h1 className="display gt gt--light">Estadísticas</h1>
-        <p className="subtitle">
-          {countLabel(summary.books.length, 'libro', 'libros')} · {countLabel(summary.pages, 'página', 'páginas')} {periodPhrase(summary)}
-        </p>
-      </header>
+      <ProfileSection />
 
-      {years.length > 1 && (
-        <div className="chips" role="group" aria-label="Periodo">
-          {(['all', ...years] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="chip"
-              aria-pressed={option === period}
-              onClick={() => setParams(option === 'all' ? {} : { anio: String(option) }, { replace: true, preventScrollReset: true })}
-            >
-              {option === 'all' ? 'Siempre' : option}
-            </button>
-          ))}
+      <div className="section">
+        <div className="section-header">
+          <h2 className="eyebrow">Estadísticas</h2>
+          <p className="section-note">
+            {countLabel(summary.books.length, 'libro', 'libros')} · {countLabel(summary.pages, 'página', 'páginas')}
+          </p>
         </div>
-      )}
+
+        {years.length > 1 && (
+          <div className="chips" role="group" aria-label="Periodo">
+            {(['all', ...years] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                className="chip"
+                aria-pressed={option === period}
+                onClick={() => setParams(option === 'all' ? {} : { anio: String(option) }, { replace: true, preventScrollReset: true })}
+              >
+                {option === 'all' ? 'Siempre' : option}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="tabs" role="tablist" aria-label="Estadísticas">
         {SECTIONS.map((option) => (
@@ -61,6 +65,7 @@ export function StatsScreen({ section }: { section: Section }) {
             className="tab"
             aria-selected={option.id === section}
             aria-controls="stats-panel"
+            preventScrollReset
           >
             {option.label}
           </Link>
