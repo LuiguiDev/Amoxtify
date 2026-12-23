@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { countLabel, formatNumber, formatRating } from '../lib/format'
-import { bestRatedAuthors, MIN_BOOKS_FOR_RATING, periodPhrase, type AuthorStats, type ReadingSummary } from '../lib/stats'
+import { bestRatedAuthors, MIN_BOOKS_FOR_RATING, periodPhrase, type ReadingSummary } from '../lib/stats'
 import { AuthorAvatar } from './AuthorAvatar'
+import { AuthorStory } from './AuthorStory'
 import { ProgressBar } from './ProgressBar'
+import { StoryShare } from './StoryShare'
 
 type Ranking = 'read' | 'rating'
 
@@ -12,32 +14,55 @@ const RANKINGS: { id: Ranking; label: string }[] = [
 ]
 
 const MAX_AUTHORS = 10
+const STORY_AUTHORS = 5
 
 const MIN_BOOKS_LABEL = `${MIN_BOOKS_FOR_RATING} libros leídos o más`
 
 export function AuthorRanking({ summary }: { summary: ReadingSummary }) {
   const [ranking, setRanking] = useState<Ranking>('read')
   const byRating = ranking === 'rating'
-  const authors = useMemo(
-    () => (byRating ? bestRatedAuthors(summary.authors) : summary.authors).slice(0, MAX_AUTHORS),
-    [byRating, summary.authors],
-  )
-  const mostBooks = summary.authors[0]?.count ?? 1
+  const authors = useMemo(() => {
+    const ranked = byRating ? bestRatedAuthors(summary.authors) : summary.authors
+    const mostBooks = summary.authors[0]?.count ?? 1
+    return ranked.slice(0, MAX_AUTHORS).map(({ name, count, averageRating }) => ({
+      name,
+      bar: byRating ? ((averageRating ?? 0) / 5) * 100 : (count / mostBooks) * 100,
+      meta: byRating ? countLabel(count, 'libro', 'libros') : averageRating === null ? 'Sin calificar' : `${formatRating(averageRating)} de promedio`,
+      value: byRating ? formatRating(averageRating ?? 0) : formatNumber(count),
+    }))
+  }, [byRating, summary.authors])
+  const title = byRating ? 'Mejor calificados' : 'Más leídos'
+  const subtitle = byRating ? `Autores con ${MIN_BOOKS_LABEL}` : 'Libros leídos por autor'
+  const period = periodPhrase(summary)
+  const years = summary.period === 'all' ? `${summary.from}-${summary.to}` : summary.period
 
-  const row = (author: AuthorStats) => {
-    const rating = author.averageRating
-    return byRating
-      ? { bar: ((rating ?? 0) / 5) * 100, meta: countLabel(author.count, 'libro', 'libros'), value: formatRating(rating ?? 0) }
-      : {
-          bar: (author.count / mostBooks) * 100,
-          meta: rating !== null ? `${formatRating(rating)} de promedio` : 'Sin calificar',
-          value: formatNumber(author.count),
-        }
-  }
+  const list = (
+    <>
+      <ol className="glass ranking">
+        {authors.map(({ name, bar, meta, value }, index) => (
+          <li key={name} className="ranking-item">
+            <div className="ranking-portrait">
+              <AuthorAvatar name={name} size={index === 0 ? 'L' : 'M'} className="avatar" />
+              <span className="ranking-position">{index + 1}</span>
+            </div>
+            <div className="ranking-body">
+              <p className="ranking-name">{name}</p>
+              <div className="ranking-score">
+                <ProgressBar value={bar} />
+                <p className="ranking-value">{value}</p>
+              </div>
+              <p className="ranking-meta">{meta}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {byRating && <p className="footnote">Solo autores con {MIN_BOOKS_LABEL}</p>}
+    </>
+  )
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="Ordenar autores">
+      <div className="segmented segmented--authors" role="group" aria-label="Ordenar autores">
         {RANKINGS.map((option) => (
           <button key={option.id} type="button" aria-pressed={option.id === ranking} onClick={() => setRanking(option.id)}>
             {option.label}
@@ -46,30 +71,18 @@ export function AuthorRanking({ summary }: { summary: ReadingSummary }) {
       </div>
 
       {authors.length ? (
-        <ol className="glass ranking">
-          {authors.map((author, index) => {
-            const { bar, meta, value } = row(author)
-            return (
-              <li key={author.name} className="ranking-item">
-                <span className="ranking-position">{index + 1}</span>
-                <AuthorAvatar name={author.name} size="M" className="avatar" />
-                <div className="ranking-body">
-                  <p className="ranking-name">{author.name}</p>
-                  <ProgressBar value={bar} />
-                  <p className="ranking-meta">{meta}</p>
-                </div>
-                <p className="ranking-value gt gt--gold">{value}</p>
-              </li>
-            )
-          })}
-        </ol>
+        <StoryShare
+          list={list}
+          fileName={`mis-autores-${byRating ? 'mejor-calificados' : 'mas-leidos'}-${years}.png`}
+          title={`Mis autores ${title.toLowerCase()} ${period}`}
+        >
+          {(ref) => <AuthorStory ref={ref} authors={authors.slice(0, STORY_AUTHORS)} title={title} subtitle={`${subtitle} · ${period}`} />}
+        </StoryShare>
       ) : (
         <p className="glass empty">
-          {byRating ? `Ningún autor tiene ${MIN_BOOKS_LABEL} ${periodPhrase(summary)}.` : `No terminaste ningún libro ${periodPhrase(summary)}.`}
+          {byRating ? `No hay autores con ${MIN_BOOKS_LABEL} y al menos una calificación ${period}.` : `No terminaste ningún libro ${period}.`}
         </p>
       )}
-
-      {byRating && authors.length > 0 && <p className="footnote">Solo autores con {MIN_BOOKS_LABEL}</p>}
     </>
   )
 }
