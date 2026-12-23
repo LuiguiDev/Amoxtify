@@ -7,7 +7,7 @@ export type ChartMetric = 'books' | 'pages' | 'both'
 type Series = Exclude<ChartMetric, 'both'>
 
 const WIDTH = 920
-const HEIGHT = 480
+const HEIGHT = 420
 const HEADROOM = 40
 
 const UNITS: Record<Series, [string, string]> = { books: ['libro', 'libros'], pages: ['página', 'páginas'] }

@@ -2,6 +2,8 @@ import { STORY_SIZE } from '../config'
 
 const NOISE_VARIABLES = ['--noise-bg', '--noise-tx']
 
+const IMAGE_PLACEHOLDER = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
 let rasterizedNoise: Promise<[string, string][]> | undefined
 
 async function rasterize(source: string): Promise<string> {
@@ -27,10 +29,16 @@ function noiseAsPng(): Promise<[string, string][]> {
 }
 
 export async function renderStoryPng(node: HTMLElement, fileName: string): Promise<File> {
-  const [{ toBlob }, noise] = await Promise.all([import('html-to-image'), noiseAsPng()])
+  const [{ toBlob }, noise] = await Promise.all([import('html-to-image'), noiseAsPng(), document.fonts.ready])
   for (const [name, value] of noise) node.style.setProperty(name, value)
   try {
-    const blob = await toBlob(node, { ...STORY_SIZE, pixelRatio: 1, style: { transform: 'none' } })
+    const blob = await toBlob(node, {
+      ...STORY_SIZE,
+      pixelRatio: 1,
+      style: { transform: 'none' },
+      imagePlaceholder: IMAGE_PLACEHOLDER,
+      onImageErrorHandler: () => undefined,
+    })
     if (!blob) throw new Error('No se pudo generar la imagen')
     return new File([blob], fileName, { type: 'image/png' })
   } finally {
