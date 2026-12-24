@@ -7,6 +7,7 @@ import { SearchField } from '../components/SearchField'
 import { useApp } from '../hooks/useApp'
 import { coverColorsFor } from '../lib/covers'
 import { countLabel, formatNumber } from '../lib/format'
+import { sortByLatestProgress } from '../lib/library'
 import { filterFinished } from '../lib/readSearch'
 import type { Period } from '../lib/stats'
 
@@ -17,7 +18,8 @@ const focusSearch = (input: HTMLInputElement | null) => input?.focus()
 export function ReadingScreen({ section }: { section: Section }) {
   const { reading, finished, read, readColors, updateProgress, setHistory, finishBook, setToast } = useApp()
   const navigate = useNavigate()
-  const colors = useMemo(() => coverColorsFor(reading.map((book) => book.id)), [reading])
+  const orderedReading = useMemo(() => sortByLatestProgress(reading), [reading])
+  const colors = useMemo(() => coverColorsFor(orderedReading.map((book) => book.id)), [orderedReading])
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = reading.find((book) => book.id === editingId)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -39,7 +41,7 @@ export function ReadingScreen({ section }: { section: Section }) {
 
   const readingList = reading.length ? (
     <ul className="card-list">
-      {reading.map((book) => (
+      {orderedReading.map((book) => (
         <BookCard key={book.id} book={book} colors={colors.get(book.id)} onUpdate={() => setEditingId(book.id)} />
       ))}
     </ul>
