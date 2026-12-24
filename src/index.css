@@ -437,6 +437,36 @@ select:focus-visible,
 
 /* Finished books */
 
+.reading-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.read-search-toggle {
+  color: var(--muted);
+}
+
+.read-search-toggle[aria-expanded='true'] {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.read-search:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.read-search-filters {
+  align-items: flex-end;
+}
+
+.read-search-filters > .btn {
+  height: 48px;
+  font-size: 15px;
+}
+
 .reading-panel {
   display: flex;
   flex-direction: column;
