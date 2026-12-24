@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BookCard } from '../components/BookCard'
 import { ProgressModal } from '../components/ProgressModal'
@@ -23,15 +23,18 @@ export function ReadingScreen({ section }: { section: Section }) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = reading.find((book) => book.id === editingId)
   const [searchOpen, setSearchOpen] = useState(false)
+  const searchToggle = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const [period, setPeriod] = useState<Period>('all')
   const canSearch = section === 'leidos' && finished.length > 0
   const searching = canSearch && searchOpen
   const results = searching ? filterFinished(finished, query, period) : finished
 
-  const clearSearch = () => {
+  const closeSearch = () => {
+    setSearchOpen(false)
     setQuery('')
     setPeriod('all')
+    searchToggle.current?.focus()
   }
 
   const sections = [
@@ -80,23 +83,59 @@ export function ReadingScreen({ section }: { section: Section }) {
 
   return (
     <main className="screen">
-      <header className="screen-header reading-header">
-        <h1 className="display gt gt--light">Lecturas</h1>
+      <header
+        className="screen-header reading-header"
+        onKeyDown={(event) => {
+          if (searching && event.key === 'Escape') {
+            event.preventDefault()
+            closeSearch()
+          }
+        }}
+      >
+        <h1 className={searching ? 'visually-hidden' : 'display gt gt--light'}>Lecturas</h1>
+        {canSearch && (
+          <div id="read-search" className="read-search" role="search" aria-label="Leídos" hidden={!searching}>
+            {searching && (
+              <>
+                <SearchField
+                  ref={focusSearch}
+                  value={query}
+                  label="Buscar por título o autor"
+                  placeholder="Título o autor"
+                  onChange={setQuery}
+                />
+                <div className="field">
+                  <select aria-label="Año de lectura" value={period} onChange={(event) => setPeriod(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
+                    <option value="all">Todos</option>
+                    {finished.map(({ year }) => <option key={year} value={year}>{year}</option>)}
+                  </select>
+                </div>
+              </>
+            )}
+          </div>
+        )}
         {canSearch && (
           <button
+            ref={searchToggle}
             type="button"
             className="icon-btn read-search-toggle"
             aria-label={searching ? 'Cerrar búsqueda' : 'Buscar en Leídos'}
             aria-expanded={searching}
             aria-controls="read-search"
             onClick={() => {
-              if (searching) clearSearch()
-              setSearchOpen(!searching)
+              if (searching) closeSearch()
+              else setSearchOpen(true)
             }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
+              {searching ? (
+                <path d="m6 6 12 12M18 6 6 18" />
+              ) : (
+                <>
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </>
+              )}
             </svg>
           </button>
         )}
@@ -119,31 +158,6 @@ export function ReadingScreen({ section }: { section: Section }) {
       </div>
 
       <div id="reading-panel" className="reading-panel" role="tabpanel" aria-labelledby={`tab-${section}`}>
-        {canSearch && (
-          <div id="read-search" className="read-search" hidden={!searching}>
-            {searching && (
-              <>
-                <SearchField
-                  ref={focusSearch}
-                  value={query}
-                  label="Buscar por título o autor"
-                  placeholder="Título o autor"
-                  onChange={setQuery}
-                />
-                <div className="field-row read-search-filters">
-                  <label className="field">
-                    Año
-                    <select value={period} onChange={(event) => setPeriod(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
-                      <option value="all">Todos</option>
-                      {finished.map(({ year }) => <option key={year} value={year}>{year}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" className="btn btn--ghost" onClick={clearSearch}>Limpiar</button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
         {section === 'leyendo' ? readingList : readList}
       </div>
 
