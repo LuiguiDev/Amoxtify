@@ -2,19 +2,20 @@ import { useCallback, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import type { ToastMessage } from '../components/Toast'
 import { authorNames } from '../lib/authors'
+import { createBackup, type BackupData } from '../lib/backup'
 import { coverColorsFor } from '../lib/covers'
 import { currentlyReading } from '../lib/library'
 import { favoriteBooks } from '../lib/profile'
 import { finishedByYear } from '../lib/stats'
 import { useAppUpdate } from './useAppUpdate'
 import { useLibrary } from './useLibrary'
-import { useProfile } from './useProfile'
+import { profileStorageEntries, useProfile } from './useProfile'
 
 export function useAppState() {
-  const library = useLibrary()
+  const { backupState, restoreLibrary, ...library } = useLibrary()
   const appUpdate = useAppUpdate()
   const { books } = library
-  const { profile, saveProfile, favoriteIds, saveFavorites } = useProfile()
+  const { profile, saveProfile, favoriteIds, saveFavorites, restoreProfile } = useProfile()
   const reading = useMemo(() => currentlyReading(books), [books])
   const finished = useMemo(() => finishedByYear(books), [books])
   const read = useMemo(() => finished.flatMap((group) => group.books), [finished])
@@ -24,6 +25,13 @@ export function useAppState() {
   const authors = useMemo(() => authorNames(books), [books])
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const dismissToast = useCallback(() => setToast(null), [])
+
+  const getBackupData = () => createBackup({ ...backupState, profile, favorites: favoriteIds })
+  const restoreBackup = (backup: BackupData) => {
+    restoreLibrary(backup, profileStorageEntries(backup.profile, backup.favorites))
+    restoreProfile(backup.profile, backup.favorites)
+    dismissToast()
+  }
 
   return {
     ...library,
@@ -37,6 +45,8 @@ export function useAppState() {
     shelf,
     favorites,
     saveFavorites,
+    getBackupData,
+    restoreBackup,
     authors,
     toast,
     setToast,

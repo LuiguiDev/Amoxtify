@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
 import { unifyAuthors } from '../lib/authors'
+import type { BackupState } from '../lib/backup'
 import { applyOverrides, todayIso, withEntry } from '../lib/library'
-import { loadRecord, readStorage } from '../lib/storage'
+import { loadRecord, readStorage, writeStorageAtomically, type StorageEntry } from '../lib/storage'
 import type { Book, BookOverride, Covers, Overrides, ProgressEntry, ProgressLog } from '../lib/types'
 
 const OVERRIDES_KEY = 'lecturas:overrides:v1'
 const ADDED_BOOKS_KEY = 'lecturas:added:v1'
 const COVERS_KEY = 'lecturas:covers:v1'
 const HISTORY_KEY = 'lecturas:history:v1'
+
+type LibraryBackup = Pick<BackupState, 'overrides' | 'addedBooks' | 'covers' | 'history'>
 
 const loadOverrides = (): Overrides => loadRecord<BookOverride>(OVERRIDES_KEY)
 
@@ -28,8 +31,17 @@ function loadAddedBooks(): Book[] {
 
 function useStoredState<T>(key: string, load: () => T) {
   const [value, setValue] = useState(load)
-  useEffect(() => localStorage.setItem(key, JSON.stringify(value)), [key, value])
-  return [value, setValue] as const
+  const persisted = useRef<T | undefined>(undefined)
+  useEffect(() => {
+    if (value === persisted.current) return
+    localStorage.setItem(key, JSON.stringify(value))
+    persisted.current = value
+  }, [key, value])
+  const restoreValue = useCallback((next: T) => {
+    persisted.current = next
+    setValue(next)
+  }, [])
+  return [value, setValue, restoreValue] as const
 }
 
 function withRecord<T>(record: Record<string, T>, id: string, value: T | undefined): Record<string, T> {
@@ -40,11 +52,30 @@ function withRecord<T>(record: Record<string, T>, id: string, value: T | undefin
 }
 
 export function useLibrary() {
-  const [overrides, setOverrides] = useStoredState(OVERRIDES_KEY, loadOverrides)
-  const [addedBooks, setAddedBooks] = useStoredState(ADDED_BOOKS_KEY, loadAddedBooks)
-  const [log, setLog] = useStoredState(HISTORY_KEY, loadHistory)
+  const [overrides, setOverrides, restoreOverrides] = useStoredState(OVERRIDES_KEY, loadOverrides)
+  const [addedBooks, setAddedBooks, restoreAddedBooks] = useStoredState(ADDED_BOOKS_KEY, loadAddedBooks)
+  const [log, setLog, restoreHistory] = useStoredState(HISTORY_KEY, loadHistory)
   const [covers, setCovers] = useState(loadCovers)
   const coversRef = useRef(covers)
+
+  const backupState: LibraryBackup = { overrides, addedBooks, covers, history: log }
+  const restoreLibrary = useCallback(
+    (next: LibraryBackup, additionalEntries: readonly StorageEntry[] = []) => {
+      writeStorageAtomically(localStorage, [
+        [OVERRIDES_KEY, next.overrides],
+        [ADDED_BOOKS_KEY, next.addedBooks],
+        [COVERS_KEY, next.covers],
+        [HISTORY_KEY, next.history],
+        ...additionalEntries,
+      ])
+      restoreOverrides(next.overrides)
+      restoreAddedBooks(next.addedBooks)
+      restoreHistory(next.history)
+      coversRef.current = next.covers
+      setCovers(next.covers)
+    },
+    [restoreOverrides, restoreAddedBooks, restoreHistory],
+  )
 
   const books = useMemo(
     () => unifyAuthors(applyOverrides([...CSV_BOOKS, ...addedBooks], MOCK_PROGRESS, overrides, covers, { ...MOCK_HISTORY, ...log })),
@@ -108,5 +139,5 @@ export function useLibrary() {
     [setAddedBooks, setHistory, setCover],
   )
 
-  return { books, updateProgress, setHistory, updateBook, finishBook, removeBook, startReading, setCover }
+  return { books, updateProgress, setHistory, updateBook, finishBook, removeBook, startReading, setCover, backupState, restoreLibrary }
 }

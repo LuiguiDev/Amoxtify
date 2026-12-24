@@ -1,10 +1,17 @@
 import { useCallback, useState } from 'react'
 import { PROFILE } from '../config'
-import { loadRecord, readStorage } from '../lib/storage'
+import { loadRecord, readStorage, type StorageEntry } from '../lib/storage'
 import type { Profile } from '../lib/types'
 
 const PROFILE_KEY = 'lecturas:profile:v1'
 const FAVORITES_KEY = 'lecturas:favorites:v1'
+
+export function profileStorageEntries(profile: Profile, favoriteIds: string[]): StorageEntry[] {
+  return [
+    [PROFILE_KEY, profile],
+    [FAVORITES_KEY, favoriteIds],
+  ]
+}
 
 function loadProfile(): Profile {
   const { name, handle, photo } = loadRecord<unknown>(PROFILE_KEY)
@@ -34,5 +41,10 @@ export function useProfile() {
     setFavoriteIds(ids)
   }, [])
 
-  return { profile, saveProfile, favoriteIds, saveFavorites }
+  const restoreProfile = useCallback((next: Profile, ids: string[]) => {
+    setProfile(next)
+    setFavoriteIds(ids)
+  }, [])
+
+  return { profile, saveProfile, favoriteIds, saveFavorites, restoreProfile }
 }
