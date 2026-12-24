@@ -86,10 +86,11 @@ export function ReadingScreen({ section }: { section: Section }) {
       <header
         className="screen-header reading-header"
         onKeyDown={(event) => {
-          if (searching && event.key === 'Escape') {
-            event.preventDefault()
-            closeSearch()
-          }
+          if (!searching || event.key !== 'Escape') return
+          const target = event.target
+          if (target instanceof HTMLInputElement && target.type === 'search' && query) return
+          event.preventDefault()
+          closeSearch()
         }}
       >
         <h1 className={searching ? 'visually-hidden' : 'display gt gt--light'}>Lecturas</h1>
