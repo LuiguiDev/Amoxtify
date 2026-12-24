@@ -1,6 +1,7 @@
 import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { BottomNav } from './components/BottomNav'
 import { Toast } from './components/Toast'
+import { UpdateToast } from './components/UpdateToast'
 import { useApp, useAppState } from './hooks/useApp'
 
 export function Start() {
@@ -26,7 +27,11 @@ export function MainLayout() {
     <>
       <Outlet context={app} />
       <BottomNav />
-      {app.toast && <Toast toast={app.toast} onDismiss={app.dismissToast} />}
+      {app.toast ? (
+        <Toast toast={app.toast} onDismiss={app.dismissToast} />
+      ) : (
+        app.updateReady && <UpdateToast onUpdate={app.applyUpdate} onDismiss={app.dismissUpdate} />
+      )}
     </>
   )
 }

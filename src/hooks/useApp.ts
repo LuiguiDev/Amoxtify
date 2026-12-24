@@ -6,11 +6,13 @@ import { coverColorsFor } from '../lib/covers'
 import { currentlyReading } from '../lib/library'
 import { favoriteBooks } from '../lib/profile'
 import { finishedByYear } from '../lib/stats'
+import { useAppUpdate } from './useAppUpdate'
 import { useLibrary } from './useLibrary'
 import { useProfile } from './useProfile'
 
 export function useAppState() {
   const library = useLibrary()
+  const appUpdate = useAppUpdate()
   const { books } = library
   const { profile, saveProfile, favoriteIds, saveFavorites } = useProfile()
   const reading = useMemo(() => currentlyReading(books), [books])
@@ -25,6 +27,7 @@ export function useAppState() {
 
   return {
     ...library,
+    ...appUpdate,
     profile,
     saveProfile,
     reading,

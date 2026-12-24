@@ -1276,6 +1276,10 @@ select:focus-visible,
   font-size: 14px;
 }
 
+.toast > span {
+  flex: 1;
+}
+
 .toast > button {
   flex-shrink: 0;
   padding: 10px 14px;
@@ -1284,6 +1288,14 @@ select:focus-visible,
   background: rgba(232, 182, 76, 0.14);
   color: var(--accent-2);
   font-weight: 700;
+}
+
+.toast > .toast-close {
+  display: flex;
+  margin-left: -8px;
+  padding: 12px;
+  background: none;
+  color: var(--muted);
 }
 
 /* Bottom navigation */
