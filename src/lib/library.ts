@@ -70,6 +70,17 @@ export function currentlyReading(books: LibraryBook[]): LibraryBook[] {
     .map(({ book }) => book)
 }
 
+export function sortByLatestProgress<T extends Pick<LibraryBook, 'history' | 'dateAdded'>>(books: readonly T[]): T[] {
+  return [...books].sort((a, b) => {
+    const aDate = a.history.at(-1)?.date
+    const bDate = b.history.at(-1)?.date
+    if (aDate === undefined && bDate === undefined) return (b.dateAdded ?? '').localeCompare(a.dateAdded ?? '')
+    if (aDate === undefined) return 1
+    if (bDate === undefined) return -1
+    return bDate.localeCompare(aDate)
+  })
+}
+
 export function progressPercent(book: Pick<LibraryBook, 'currentPage' | 'pages'>): number | null {
   return book.pages ? Math.floor((book.currentPage / book.pages) * 100) : null
 }
