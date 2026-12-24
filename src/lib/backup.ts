@@ -33,6 +33,19 @@ const isNullableNumber = (value: unknown) => value === null || isNumber(value)
 const isShelf = (value: unknown): value is Shelf => value === 'read' || value === 'currently-reading' || value === 'to-read'
 const isImageDataUrl = (value: unknown): value is string => isString(value) && /^data:image\/[\w.+-]+(?:;[^,]*)?,/i.test(value)
 
+function isCalendarDate(value: unknown): value is string {
+  if (!isString(value) || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+function isFinishDate(value: unknown): value is string {
+  if (!isString(value)) return false
+  if (value.length === 4) return isCalendarDate(`${value}-01-01`)
+  if (value.length === 7) return isCalendarDate(`${value}-01`)
+  return isCalendarDate(value)
+}
+
 function isBook(value: unknown): value is Book {
   return (
     isRecord(value) &&
@@ -45,8 +58,8 @@ function isBook(value: unknown): value is Book {
     isNullableNumber(value.coverId) &&
     isNullableNumber(value.rating) &&
     isNullableNumber(value.pages) &&
-    isNullableString(value.dateRead) &&
-    isNullableString(value.dateAdded) &&
+    (value.dateRead === null || isFinishDate(value.dateRead)) &&
+    (value.dateAdded === null || isCalendarDate(value.dateAdded)) &&
     isShelf(value.shelf) &&
     isNullableNumber(value.shelfPosition)
   )
@@ -55,7 +68,7 @@ function isBook(value: unknown): value is Book {
 const overrideFields = {
   currentPage: isNumber,
   shelf: isShelf,
-  dateRead: isString,
+  dateRead: isFinishDate,
   rating: isNullableNumber,
   removed: (value: unknown) => typeof value === 'boolean',
   title: isString,
@@ -77,7 +90,7 @@ function filterOverrides(overrides: Record<string, unknown>): Overrides {
 }
 
 function isEntry(value: unknown): value is ProgressEntry {
-  return isRecord(value) && isString(value.date) && isNumber(value.page)
+  return isRecord(value) && isCalendarDate(value.date) && isNumber(value.page)
 }
 
 function isProfile(value: unknown): value is Profile {

@@ -80,6 +80,49 @@ describe('reading data backup', () => {
     },
   )
 
+  it('filters invalid history dates and retains a valid leap day', () => {
+    const valid = { date: '2024-02-29', page: 12 }
+    const invalid = ['2024-2-29', '2026-03', '2026-02-29', '2024-04-31', '2024-03-01T00:00:00Z', 'not a date']
+    const backup = createBackup({
+      ...emptyState,
+      history: { [book.id]: [valid, ...invalid.map((date) => ({ date, page: 20 }))] },
+    })
+
+    expect(parseBackup(serializeBackup(backup)).history).toEqual({ [book.id]: [valid] })
+  })
+
+  it.each(['2026-13', '2026-00', '2026-02-30', '2026-1', 'yesterday'])(
+    'drops an invalid override finish date without dropping other overrides: %s',
+    (dateRead) => {
+      const backup = createBackup({ ...emptyState, overrides: { [book.id]: { dateRead, rating: 4 } } })
+      expect(parseBackup(serializeBackup(backup)).overrides).toEqual({ [book.id]: { rating: 4 } })
+    },
+  )
+
+  it('filters added books with invalid dates', () => {
+    const backup = createBackup({
+      ...emptyState,
+      addedBooks: [
+        book,
+        { ...book, id: 'bad-added-day', dateAdded: '2026-02-29' },
+        { ...book, id: 'partial-added-date', dateAdded: '2026-01' },
+        { ...book, id: 'bad-read-day', dateRead: '2026-04-31' },
+        { ...book, id: 'bad-read-month', dateRead: '2026-13' },
+      ],
+    })
+
+    expect(parseBackup(serializeBackup(backup)).addedBooks).toEqual([book])
+  })
+
+  it.each(['2024', '2024-02', '2024-02-29'])('preserves supported finish date precision: %s', (dateRead) => {
+    const backup = createBackup({
+      ...emptyState,
+      overrides: { [book.id]: { dateRead } },
+      addedBooks: [{ ...book, dateAdded: null, dateRead }],
+    })
+    expect(parseBackup(serializeBackup(backup))).toEqual(backup)
+  })
+
   it('names files using the local date with padded month and day', () => {
     expect(backupFileName(new Date(2026, 0, 9))).toBe('amoxtlify-respaldo-2026-01-09.json')
     expect(backupFileName()).toMatch(/^amoxtlify-respaldo-\d{4}-\d{2}-\d{2}\.json$/)
