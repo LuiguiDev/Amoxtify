@@ -438,7 +438,7 @@ select:focus-visible,
 /* Finished books */
 
 .reading-header {
-  gap: 16px;
+  gap: 24px;
 }
 
 .reading-header-row {
@@ -446,6 +446,15 @@ select:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  height: 44px;
+}
+
+.reading-header > .chips {
+  margin-block: 2px;
+}
+
+.reading-header + .tabs {
+  height: 48px;
 }
 
 .read-search-toggle {
@@ -455,16 +464,10 @@ select:focus-visible,
   border-color: var(--text-strong);
 }
 
-.read-search-close {
-  flex-shrink: 0;
-  height: 44px;
-  padding: 0 4px;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: var(--text-strong);
-  font-size: 16px;
-  font-weight: 600;
+.read-search-toggle[aria-expanded='true'] {
+  border-color: var(--accent-2);
+  background: rgba(232, 182, 76, 0.14);
+  color: var(--accent-2);
 }
 
 .read-search {
@@ -474,17 +477,11 @@ select:focus-visible,
 
 .read-search .search {
   height: 44px;
-  padding: 0 14px;
-}
-
-.read-search .search > svg {
-  flex-shrink: 0;
   color: var(--text-strong);
 }
 
-.read-search .search > input::-webkit-search-cancel-button {
-  opacity: 1;
-  pointer-events: auto;
+.read-search .search > label {
+  padding-left: 14px;
 }
 
 .reading-panel {
@@ -983,10 +980,7 @@ select:focus-visible,
 
 .search {
   display: flex;
-  align-items: center;
-  gap: 10px;
   height: 52px;
-  padding: 0 18px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: rgba(255, 255, 255, 0.06);
@@ -998,7 +992,20 @@ select:focus-visible,
   outline-offset: 3px;
 }
 
-.search > input {
+.search > label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 18px;
+}
+
+.search svg {
+  flex-shrink: 0;
+}
+
+.search input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -1011,7 +1018,24 @@ select:focus-visible,
   outline: none;
 }
 
-.search > input::placeholder,
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-strong);
+}
+
+.search input::placeholder,
 .field > input::placeholder,
 .field > textarea::placeholder {
   color: var(--muted);
@@ -1623,6 +1647,10 @@ select:focus-visible,
 .tabs {
   display: flex;
   border-bottom: 1.5px solid rgba(111, 168, 255, 0.2);
+}
+
+.tabs[hidden] {
+  display: none;
 }
 
 .tab {

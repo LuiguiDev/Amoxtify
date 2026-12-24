@@ -30,11 +30,19 @@ export function ReadingScreen({ section }: { section: Section }) {
   const canSearch = section === 'leidos' && finished.length > 0
   const searching = canSearch && searchOpen
   const results = searching ? filterFinished(finished, query, period) : finished
+  const years = finished.map(({ year }) => year)
+  const showYears = searching && years.length > 1
 
-  const closeSearch = () => {
+  const resetSearch = () => {
     setSearchOpen(false)
     setQuery('')
     setPeriod('all')
+  }
+
+  if (searchOpen && !canSearch) resetSearch()
+
+  const closeSearch = () => {
+    resetSearch()
     searchToggle.current?.focus()
   }
 
@@ -74,7 +82,7 @@ export function ReadingScreen({ section }: { section: Section }) {
     ))
   ) : searching ? (
     <div className="glass empty" role="status">
-      <p>No encontramos libros con esta búsqueda. Prueba otro título, autor o año.</p>
+      <p>No encontramos libros con esta búsqueda. Prueba otro {period === 'all' ? 'título o autor' : 'título, autor o año'}.</p>
     </div>
   ) : (
     <div className="glass empty">
@@ -112,7 +120,7 @@ export function ReadingScreen({ section }: { section: Section }) {
               <button
                 ref={searchToggle}
                 type="button"
-                className={searching ? 'read-search-close' : 'icon-btn read-search-toggle'}
+                className="icon-btn read-search-toggle"
                 aria-label={searching ? 'Cerrar búsqueda' : 'Buscar en Leídos'}
                 aria-expanded={searching}
                 aria-controls="read-search"
@@ -121,24 +129,18 @@ export function ReadingScreen({ section }: { section: Section }) {
                   else setSearchOpen(true)
                 }}
               >
-                {searching ? (
-                  'Cerrar'
-                ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M20 20l-3.5-3.5" />
-                  </svg>
-                )}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
               </button>
             </>
           )}
         </div>
-        {searching && (
-          <PeriodChips years={finished.map(({ year }) => year)} value={period} label="Año de lectura" allLabel="Todos" onChange={setPeriod} />
-        )}
+        {showYears && <PeriodChips years={years} value={period} label="Año de lectura" allLabel="Todos" onChange={setPeriod} />}
       </header>
 
-      <div className="tabs" role="tablist" aria-label="Lecturas">
+      <div className="tabs" role="tablist" aria-label="Lecturas" hidden={showYears}>
         {sections.map((option) => (
           <Link
             key={option.id}
