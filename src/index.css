@@ -438,10 +438,14 @@ select:focus-visible,
 /* Finished books */
 
 .reading-header {
-  flex-direction: row;
+  gap: 16px;
+}
+
+.reading-header-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 }
 
 .read-search-toggle {
@@ -451,24 +455,26 @@ select:focus-visible,
   border-color: var(--text-strong);
 }
 
-.read-search-toggle[aria-expanded='true'] {
-  background: rgba(255, 255, 255, 0.16);
+.read-search-close {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.read-search:not([hidden]) {
+.read-search {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
 }
 
 .read-search .search {
-  flex: 1;
-  min-width: 0;
   height: 44px;
-  padding: 0 10px;
-  gap: 6px;
+  padding: 0 14px;
 }
 
 .read-search .search > svg {
@@ -476,14 +482,9 @@ select:focus-visible,
   color: var(--text-strong);
 }
 
-.read-search .field {
-  flex: 0 0 94px;
-}
-
-.read-search .field > select {
-  height: 44px;
-  border-radius: 999px;
-  font-size: 16px;
+.read-search .search > input::-webkit-search-cancel-button {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .reading-panel {

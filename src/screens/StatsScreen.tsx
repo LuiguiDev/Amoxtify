@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AuthorRanking } from '../components/AuthorRanking'
+import { PeriodChips } from '../components/PeriodChips'
 import { ProfileSection } from '../components/ProfileSection'
 import { Story } from '../components/Story'
 import { StoryShare } from '../components/StoryShare'
@@ -38,21 +39,13 @@ export function StatsScreen({ section }: { section: Section }) {
           </p>
         </div>
 
-        {years.length > 1 && (
-          <div className="chips" role="group" aria-label="Periodo">
-            {(['all', ...years] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="chip"
-                aria-pressed={option === period}
-                onClick={() => setParams(option === 'all' ? {} : { anio: String(option) }, { replace: true, preventScrollReset: true })}
-              >
-                {option === 'all' ? 'Siempre' : option}
-              </button>
-            ))}
-          </div>
-        )}
+        <PeriodChips
+          years={years}
+          value={period}
+          label="Periodo"
+          allLabel="Siempre"
+          onChange={(option) => setParams(option === 'all' ? {} : { anio: String(option) }, { replace: true, preventScrollReset: true })}
+        />
       </div>
 
       <div className="tabs" role="tablist" aria-label="Estadísticas">
