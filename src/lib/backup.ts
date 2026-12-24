@@ -31,6 +31,7 @@ const isNumber = (value: unknown): value is number => typeof value === 'number' 
 const isNullableString = (value: unknown) => value === null || isString(value)
 const isNullableNumber = (value: unknown) => value === null || isNumber(value)
 const isShelf = (value: unknown): value is Shelf => value === 'read' || value === 'currently-reading' || value === 'to-read'
+const isImageDataUrl = (value: unknown): value is string => isString(value) && /^data:image\/[\w.+-]+(?:;[^,]*)?,/i.test(value)
 
 function isBook(value: unknown): value is Book {
   return (
@@ -119,9 +120,9 @@ export function parseBackup(raw: string): BackupData {
     exportedAt,
     overrides: filterOverrides(overrides),
     addedBooks: addedBooks.filter(isBook),
-    covers: Object.fromEntries(Object.entries(covers).flatMap(([id, cover]) => (isString(cover) ? [[id, cover]] : []))),
+    covers: Object.fromEntries(Object.entries(covers).flatMap(([id, cover]) => (isImageDataUrl(cover) ? [[id, cover]] : []))),
     history: Object.fromEntries(Object.entries(history).flatMap(([id, entries]) => (Array.isArray(entries) ? [[id, entries.filter(isEntry)]] : []))),
-    profile,
+    profile: { ...profile, photo: isImageDataUrl(profile.photo) ? profile.photo : null },
     favorites: favorites.filter(isString),
   }
 }

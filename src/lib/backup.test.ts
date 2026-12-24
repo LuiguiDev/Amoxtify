@@ -66,6 +66,20 @@ describe('reading data backup', () => {
     expect(parseBackup(raw)).toEqual(backup)
   })
 
+  it.each(['https://example.com/image.jpg', 'http://example.com/image.jpg', 'data:text/plain;base64,YQ==', 'data:image/'])(
+    'ignores non-image-data URLs in covers and profile photos: %s',
+    (url) => {
+      const backup = createBackup(state)
+      const raw = JSON.stringify({
+        ...backup,
+        covers: { ...backup.covers, external: url },
+        profile: { ...backup.profile, photo: url },
+      })
+
+      expect(parseBackup(raw)).toEqual({ ...backup, profile: { ...backup.profile, photo: null } })
+    },
+  )
+
   it('names files using the local date with padded month and day', () => {
     expect(backupFileName(new Date(2026, 0, 9))).toBe('amoxtlify-respaldo-2026-01-09.json')
     expect(backupFileName()).toMatch(/^amoxtlify-respaldo-\d{4}-\d{2}-\d{2}\.json$/)
