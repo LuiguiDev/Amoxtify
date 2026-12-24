@@ -1404,6 +1404,21 @@ select:focus-visible,
   gap: 14px;
 }
 
+.backup-actions {
+  flex-wrap: wrap;
+}
+
+.backup-actions > .btn {
+  flex-basis: max-content;
+  padding-inline: 10px;
+}
+
+.backup-section,
+.backup-confirm {
+  padding: 16px;
+  border-radius: 16px;
+}
+
 .section-header {
   display: flex;
   align-items: baseline;

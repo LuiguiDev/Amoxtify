@@ -1,19 +1,25 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { BackLink } from '../components/BackLink'
 import { ProfilePhoto } from '../components/ProfilePhoto'
 import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
+import { downloadBackup, parseBackup, type BackupData } from '../lib/backup'
 import { profilePhotoFromFile } from '../lib/covers'
 import { toHandle } from '../lib/profile'
 import type { Profile } from '../lib/types'
 
 const MAX_LENGTH = 30
+const backupDate = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' })
 
 export function EditProfileScreen() {
-  const { profile, saveProfile } = useApp()
+  const { profile, saveProfile, getBackupData, restoreBackup } = useApp()
   const back = useBack('/estadisticas')
   const [form, setForm] = useState(profile)
   const [error, setError] = useState<string | null>(null)
+  const backupInput = useRef<HTMLInputElement>(null)
+  const [pendingBackup, setPendingBackup] = useState<BackupData | null>(null)
+  const [readingBackup, setReadingBackup] = useState(false)
+  const [backupStatus, setBackupStatus] = useState<{ role: 'status' | 'alert'; message: string } | null>(null)
   const name = form.name.trim()
 
   const update = (changes: Partial<Profile>) => setForm((current) => ({ ...current, ...changes }))
@@ -43,6 +49,53 @@ export function EditProfileScreen() {
       return setError('No queda espacio para guardar los cambios. Prueba sin cambiar la foto.')
     }
     back()
+  }
+
+  const exportBackup = () => {
+    try {
+      downloadBackup(getBackupData())
+      setBackupStatus({ role: 'status', message: 'Respaldo descargado.' })
+    } catch {
+      setBackupStatus({ role: 'alert', message: 'No se pudo descargar el respaldo.' })
+    }
+  }
+
+  const importBackup = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setPendingBackup(null)
+    setBackupStatus(null)
+    setReadingBackup(true)
+    try {
+      const raw = await file.text()
+      try {
+        setPendingBackup(parseBackup(raw))
+      } catch (error) {
+        setBackupStatus({ role: 'alert', message: error instanceof Error ? error.message : 'El archivo no es un respaldo válido de Amoxtify.' })
+      }
+    } catch {
+      setBackupStatus({ role: 'alert', message: 'No se pudo leer el archivo de respaldo.' })
+    } finally {
+      setReadingBackup(false)
+    }
+  }
+
+  const confirmRestore = () => {
+    if (!pendingBackup) return
+    try {
+      restoreBackup(pendingBackup)
+      setForm(pendingBackup.profile)
+      setError(null)
+      setPendingBackup(null)
+      setBackupStatus({ role: 'status', message: 'Respaldo restaurado.' })
+    } catch (error) {
+      const message =
+        error instanceof DOMException && error.name === 'QuotaExceededError'
+          ? 'No queda espacio para restaurar el respaldo. Tus datos no cambiaron.'
+          : 'No se pudo restaurar el respaldo.'
+      setBackupStatus({ role: 'alert', message })
+    }
   }
 
   return (
@@ -100,6 +153,53 @@ export function EditProfileScreen() {
           </button>
         </div>
       </form>
+
+      <section className="section glass backup-section" aria-labelledby="backup-heading">
+        <h2 className="eyebrow" id="backup-heading">
+          Respaldo de datos
+        </h2>
+        <p className="subtitle">Exporta todos tus datos de lectura como un archivo JSON o restaura un respaldo anterior.</p>
+        <div className="btn-row backup-actions">
+          <button type="button" className="btn btn--ghost" onClick={exportBackup}>
+            Exportar respaldo
+          </button>
+          <button type="button" className="btn btn--ghost" disabled={readingBackup} onClick={() => backupInput.current?.click()}>
+            Importar respaldo
+          </button>
+          <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+        </div>
+
+        {pendingBackup && (
+          <div className="section glass backup-confirm">
+            <h3 className="eyebrow">¿Restaurar respaldo?</h3>
+            <p className="subtitle">
+              Respaldo del <time dateTime={pendingBackup.exportedAt}>{backupDate.format(new Date(pendingBackup.exportedAt))}</time>.
+              Al restaurarlo, se reemplazarán todos tus datos actuales.
+            </p>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => {
+                  setPendingBackup(null)
+                  setBackupStatus(null)
+                }}
+              >
+                Cancelar
+              </button>
+              <button type="button" className="btn btn--solid" onClick={confirmRestore}>
+                Restaurar
+              </button>
+            </div>
+          </div>
+        )}
+
+        {backupStatus && (
+          <p className="status" role={backupStatus.role}>
+            {backupStatus.message}
+          </p>
+        )}
+      </section>
     </main>
   )
 }
