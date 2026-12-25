@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BookCover } from '../components/BookCover'
 import { StarRating } from '../components/StarRating'
+import { useSaveError } from '../hooks/useSaveError'
 import type { LibraryBook } from '../lib/types'
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 export function RatingScreen({ book, onDone }: Props) {
   const [rating, setRating] = useState(book.rating ?? 0)
   const [touched, setTouched] = useState(false)
+  const { error, attempt } = useSaveError()
 
   return (
     <>
@@ -33,11 +35,17 @@ export function RatingScreen({ book, onDone }: Props) {
         />
       </div>
 
+      {error && (
+        <p className="status" role="alert">
+          {error}
+        </p>
+      )}
+
       <div className="btn-row finish-actions">
         <button type="button" className="btn btn--ghost" onClick={() => onDone(null)}>
           Omitir
         </button>
-        <button type="button" className="btn btn--solid" disabled={!touched} onClick={() => onDone(rating)}>
+        <button type="button" className="btn btn--solid" disabled={!touched} onClick={() => attempt(() => onDone(rating))}>
           Calificar
         </button>
       </div>

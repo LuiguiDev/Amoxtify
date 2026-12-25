@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { findAuthor } from '../lib/authors'
 import { shortTitle } from '../lib/goodreads'
 import { clampPage } from '../lib/library'
+import { saveErrorMessage } from '../lib/storage'
 import { positiveInt, type BookDetailsFormValue, type BookDetailsSubmission } from './bookDetails'
 import { CoverPicker } from './CoverPicker'
 
@@ -41,8 +42,8 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
         currentPage: clampPage(positiveInt(form.currentPage) ?? 0, pages),
         cover: form.cover,
       })
-    } catch {
-      setError('No queda espacio para guardar la portada. Quítala o prueba con otra imagen.')
+    } catch (failure) {
+      setError(saveErrorMessage(failure))
     }
   }
 

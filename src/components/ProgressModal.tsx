@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useSaveError } from '../hooks/useSaveError'
 import { countLabel, formatNumber } from '../lib/format'
 import { clampPage } from '../lib/library'
 import type { LibraryBook, ProgressEntry } from '../lib/types'
@@ -17,6 +18,7 @@ export function ProgressModal({ book, onClose, onSave, onFinish, onChangeHistory
   const [page, setPage] = useState(book.currentPage)
   const [savedPage, setSavedPage] = useState(book.currentPage)
   const [editingHistory, setEditingHistory] = useState(false)
+  const { error, attempt } = useSaveError()
   const total = book.pages
   const step = (delta: number) => setPage((current) => clampPage(current + delta, total))
 
@@ -36,7 +38,7 @@ export function ProgressModal({ book, onClose, onSave, onFinish, onChangeHistory
       </header>
 
       {editingHistory ? (
-        <HistoryEditor book={book} onChange={onChangeHistory} onDone={() => setEditingHistory(false)} />
+        <HistoryEditor book={book} onChange={(history) => attempt(() => onChangeHistory(history))} onDone={() => setEditingHistory(false)} />
       ) : (
         <>
           <div className="stepper">
@@ -80,14 +82,20 @@ export function ProgressModal({ book, onClose, onSave, onFinish, onChangeHistory
           </button>
 
           <div className="btn-row">
-            <button type="button" className="btn btn--ghost" onClick={onFinish}>
+            <button type="button" className="btn btn--ghost" onClick={() => attempt(onFinish)}>
               Terminado
             </button>
-            <button type="button" className="btn btn--solid" onClick={() => onSave(page)}>
+            <button type="button" className="btn btn--solid" onClick={() => attempt(() => onSave(page))}>
               Actualizar
             </button>
           </div>
         </>
+      )}
+
+      {error && (
+        <p className="status" role="alert">
+          {error}
+        </p>
       )}
     </Modal>
   )

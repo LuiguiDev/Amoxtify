@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CoverPicker } from '../components/CoverPicker'
 import { StarRating } from '../components/StarRating'
+import { useSaveError } from '../hooks/useSaveError'
 import type { CoverColors } from '../lib/covers'
 import { MONTH_NAMES } from '../lib/format'
 import { fromYearMonth, todayIso, toYearMonth } from '../lib/library'
@@ -19,6 +20,7 @@ interface Props {
 
 export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }: Props) {
   const [coverError, setCoverError] = useState<string | null>(null)
+  const { error, attempt } = useSaveError()
   const finished = toYearMonth(finishedOn(book) ?? todayIso())
   const [rating, setRating] = useState(book.rating ?? 0)
   const [year, setYear] = useState(finished.year)
@@ -30,10 +32,12 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
   const save = (event: FormEvent) => {
     event.preventDefault()
     const dateChanged = year !== finished.year || month !== finished.month
-    onSave({
-      ...(rating && rating !== book.rating ? { rating } : {}),
-      ...(dateChanged ? { dateRead: fromYearMonth({ year, month }) } : {}),
-    })
+    attempt(() =>
+      onSave({
+        ...(rating && rating !== book.rating ? { rating } : {}),
+        ...(dateChanged ? { dateRead: fromYearMonth({ year, month }) } : {}),
+      }),
+    )
   }
 
   return (
@@ -83,8 +87,14 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
           </label>
         </div>
 
+        {error && (
+          <p className="status" role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="btn-row">
-          <button type="button" className="btn btn--danger" onClick={onRemove}>
+          <button type="button" className="btn btn--danger" onClick={() => attempt(onRemove)}>
             Eliminar
           </button>
           <button type="submit" className="btn btn--solid">
