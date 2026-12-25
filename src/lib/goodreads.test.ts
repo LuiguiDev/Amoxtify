@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseGoodreadsCsv, shortTitle } from './goodreads'
+import { parseGoodreadsCsv, readGoodreadsLibrary, shortTitle } from './goodreads'
 
 const csv = `Book Id,Title,Author,Author l-f,ISBN,ISBN13,My Rating,Number of Pages,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf
 1,Emma,Jane Austen,"Austen, Jane","=""0141439580""","=""9780141439587""",0,250,,2026/09/06,currently-reading,currently-reading (#5),currently-reading
@@ -45,6 +45,18 @@ describe('parseGoodreadsCsv', () => {
   it('handles quoted fields with commas', () => {
     expect(byId('5').title).toBe('La máquina del tiempo (Clásicos de la ciencia ficción, #1)')
     expect(byId('5').shortTitle).toBe('La máquina del tiempo')
+  })
+})
+
+describe('readGoodreadsLibrary', () => {
+  it('takes the books read or in progress and counts the ones left out', () => {
+    const library = readGoodreadsLibrary(csv)
+    expect(library.books.map((book) => book.id)).toEqual(['1', '2', '3', '4', '5'])
+    expect(library.toRead).toBe(1)
+  })
+
+  it.each(['', 'Título,Autor\nEmma,Jane Austen', '{"version":1}'])('finds no books in a file that is not a Goodreads export: %j', (text) => {
+    expect(readGoodreadsLibrary(text)).toEqual({ books: [], toRead: 0 })
   })
 })
 

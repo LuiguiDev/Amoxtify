@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { PROFILE } from '../config'
+import { EMPTY_PROFILE } from '../lib/profile'
 import { loadRecord, readStorage, type StorageEntry } from '../lib/storage'
 import type { Profile } from '../lib/types'
 
@@ -13,11 +13,12 @@ export function profileStorageEntries(profile: Profile, favoriteIds: string[]): 
   ]
 }
 
-function loadProfile(): Profile {
+function loadProfile(): Profile | null {
+  if (readStorage(PROFILE_KEY) === null) return null
   const { name, handle, photo } = loadRecord<unknown>(PROFILE_KEY)
   return {
-    name: typeof name === 'string' && name ? name : PROFILE.name,
-    handle: typeof handle === 'string' ? handle : PROFILE.handle,
+    name: typeof name === 'string' ? name : '',
+    handle: typeof handle === 'string' ? handle : '',
     photo: typeof photo === 'string' ? photo : null,
   }
 }
@@ -46,5 +47,5 @@ export function useProfile() {
     setFavoriteIds(ids)
   }, [])
 
-  return { profile, saveProfile, favoriteIds, saveFavorites, restoreProfile }
+  return { profile: profile ?? EMPTY_PROFILE, hasProfile: profile !== null, saveProfile, favoriteIds, saveFavorites, restoreProfile }
 }

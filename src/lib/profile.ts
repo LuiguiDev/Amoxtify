@@ -1,7 +1,11 @@
 import { normalize } from './library'
-import type { LibraryBook } from './types'
+import type { LibraryBook, Profile } from './types'
 
 export const MAX_FAVORITES = 4
+
+export const MAX_NAME_LENGTH = 30
+
+export const EMPTY_PROFILE: Profile = { name: '', handle: '', photo: null }
 
 export type FavoriteSlots = (string | null)[]
 

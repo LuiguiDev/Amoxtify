@@ -91,6 +91,9 @@ export function ReadingScreen({ section }: { section: Section }) {
   ) : (
     <div className="glass empty">
       <p>Aún no terminas ningún libro. Cuando marques uno como «Terminado» aparecerá aquí.</p>
+      <Link className="btn btn--outline" to="/agregar" state={{ finished: true }}>
+        Añadir uno que ya leí
+      </Link>
     </div>
   )
 

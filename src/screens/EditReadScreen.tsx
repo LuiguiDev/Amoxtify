@@ -1,18 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { CoverPicker } from '../components/CoverPicker'
+import { FinishDateFields } from '../components/FinishDateFields'
 import { StarRating } from '../components/StarRating'
 import { useSaveError } from '../hooks/useSaveError'
 import type { CoverColors } from '../lib/covers'
-import { countLabel, MONTH_NAMES } from '../lib/format'
+import { countLabel } from '../lib/format'
 import { fromYearMonth, todayIso, toYearMonth, type YearMonth } from '../lib/library'
 import { finishedOn } from '../lib/stats'
 import type { BookOverride, LibraryBook } from '../lib/types'
 
-const YEARS_BACK = 30
-
-interface Draft extends YearMonth {
+interface Draft {
   rating: number
+  finish: YearMonth
 }
 
 interface Props {
@@ -29,27 +29,23 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
   const finished = toYearMonth(finishedOn(book) ?? todayIso())
   const { state } = useLocation()
   const navigate = useNavigate()
-  const [initial] = useState<Draft>(state?.draft ?? { ...finished, rating: book.rating ?? 0 })
+  const [initial] = useState<Draft>(state?.draft ?? { finish: finished, rating: book.rating ?? 0 })
   const [rating, setRating] = useState(initial.rating)
-  const [year, setYear] = useState(initial.year)
-  const [month, setMonth] = useState(initial.month)
-  const [currentYear] = useState(() => new Date().getFullYear())
-  const firstYear = Math.min(finished.year, currentYear - YEARS_BACK)
-  const years = Array.from({ length: currentYear - firstYear + 1 }, (_, index) => currentYear - index)
+  const [finish, setFinish] = useState(initial.finish)
 
   const editEdition = async () => {
-    const draft: Draft = { rating, year, month }
+    const draft: Draft = { rating, finish }
     await navigate('.', { replace: true, preventScrollReset: true, state: { ...state, draft } })
     navigate(`/lecturas/${book.id}/edicion`, { state: { fromList: true } })
   }
 
   const save = (event: FormEvent) => {
     event.preventDefault()
-    const dateChanged = year !== finished.year || month !== finished.month
+    const dateChanged = finish.year !== finished.year || finish.month !== finished.month
     attempt(() =>
       onSave({
         ...(rating && rating !== book.rating ? { rating } : {}),
-        ...(dateChanged ? { dateRead: fromYearMonth({ year, month }) } : {}),
+        ...(dateChanged ? { dateRead: fromYearMonth(finish) } : {}),
       }),
     )
   }
@@ -81,29 +77,7 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
           <StarRating value={rating} labelledBy="edit-read-rating" onChange={setRating} />
         </div>
 
-        <div className="field-row">
-          <label className="field field--wide">
-            <span>Mes de término (opcional)</span>
-            <select value={month ?? ''} onChange={(event) => setMonth(event.target.value ? Number(event.target.value) : null)}>
-              <option value="">Sin mes</option>
-              {MONTH_NAMES.map((name, index) => (
-                <option key={name} value={index + 1}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Año</span>
-            <select value={year} onChange={(event) => setYear(Number(event.target.value))}>
-              {years.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <FinishDateFields value={finish} onChange={setFinish} />
 
         {error && (
           <p className="status" role="alert">

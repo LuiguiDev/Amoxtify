@@ -96,7 +96,7 @@ function isEntry(value: unknown): value is ProgressEntry {
 }
 
 function isProfile(value: unknown): value is Profile {
-  return isRecord(value) && isString(value.name) && value.name !== '' && isString(value.handle) && isNullableString(value.photo)
+  return isRecord(value) && isString(value.name) && isString(value.handle) && isNullableString(value.photo)
 }
 
 function isTimestamp(value: unknown): value is string {
@@ -126,7 +126,7 @@ export function parseBackup(raw: string): BackupData {
     !isProfile(value.profile) ||
     !Array.isArray(value.favorites)
   ) {
-    throw new Error('El archivo no es un respaldo válido de Amoxtify.')
+    throw new Error('El archivo no es un respaldo válido de Amoxtlify.')
   }
 
   const { exportedAt, overrides, addedBooks, covers, history, profile, favorites } = value

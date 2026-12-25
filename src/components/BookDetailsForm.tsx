@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { findAuthor } from '../lib/authors'
 import { shortTitle } from '../lib/goodreads'
 import { clampPage } from '../lib/library'
@@ -12,11 +12,12 @@ interface Props {
   cancelLabel: string
   submitLabel: string
   showProgress?: boolean
+  children?: ReactNode
   onCancel: () => void
   onSubmit: (submission: BookDetailsSubmission) => void
 }
 
-export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, showProgress = true, onCancel, onSubmit }: Props) {
+export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, showProgress = true, children, onCancel, onSubmit }: Props) {
   const authorsId = useId()
   const [form, setForm] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
@@ -101,6 +102,7 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
           </label>
         )}
       </div>
+      {children}
       {error && (
         <p className="status" role="alert">
           {error}

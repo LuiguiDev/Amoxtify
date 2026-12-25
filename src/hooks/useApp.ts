@@ -7,15 +7,16 @@ import { coverColorsFor } from '../lib/covers'
 import { currentlyReading } from '../lib/library'
 import { favoriteBooks } from '../lib/profile'
 import { finishedByYear } from '../lib/stats'
+import type { Book, Profile } from '../lib/types'
 import { useAppUpdate } from './useAppUpdate'
 import { useLibrary } from './useLibrary'
 import { profileStorageEntries, useProfile } from './useProfile'
 
 export function useAppState() {
-  const { backupState, restoreLibrary, ...library } = useLibrary()
+  const { backupState, restoreLibrary, importBooks, ...library } = useLibrary()
   const appUpdate = useAppUpdate()
   const { books } = library
-  const { profile, saveProfile, favoriteIds, saveFavorites, restoreProfile } = useProfile()
+  const { profile, hasProfile, saveProfile, favoriteIds, saveFavorites, restoreProfile } = useProfile()
   const reading = useMemo(() => currentlyReading(books), [books])
   const finished = useMemo(() => finishedByYear(books), [books])
   const read = useMemo(() => finished.flatMap((group) => group.books), [finished])
@@ -33,11 +34,19 @@ export function useAppState() {
     dismissToast()
   }
 
+  const start = (newProfile: Profile, imported: Book[] = []) => {
+    const undo = importBooks(imported, profileStorageEntries(newProfile, favoriteIds))
+    restoreProfile(newProfile, favoriteIds)
+    return undo
+  }
+
   return {
     ...library,
     ...appUpdate,
     profile,
     saveProfile,
+    isNew: !hasProfile && !books.length,
+    start,
     reading,
     finished,
     read,

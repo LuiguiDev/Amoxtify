@@ -3,6 +3,7 @@ import { BottomNav } from './components/BottomNav'
 import { Toast } from './components/Toast'
 import { UpdateToast } from './components/UpdateToast'
 import { useApp, useAppState } from './hooks/useApp'
+import { WelcomeScreen } from './screens/WelcomeScreen'
 
 export function Start() {
   const { hash } = useLocation()
@@ -15,7 +16,7 @@ export default function App() {
   return (
     <>
       <div className="app-bg bg" aria-hidden />
-      <Outlet context={app} />
+      {app.isNew ? <WelcomeScreen onStart={app.start} onImported={app.setToast} /> : <Outlet context={app} />}
       <ScrollRestoration />
     </>
   )

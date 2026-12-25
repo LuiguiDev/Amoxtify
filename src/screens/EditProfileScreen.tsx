@@ -6,10 +6,9 @@ import { useBack } from '../hooks/useBack'
 import { bookCount, downloadBackup, parseBackup, type BackupData } from '../lib/backup'
 import { profilePhotoFromFile } from '../lib/covers'
 import { countLabel } from '../lib/format'
-import { toHandle } from '../lib/profile'
+import { MAX_NAME_LENGTH, toHandle } from '../lib/profile'
 import type { Profile } from '../lib/types'
 
-const MAX_LENGTH = 30
 const backupDate = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' })
 
 export function EditProfileScreen() {
@@ -21,7 +20,6 @@ export function EditProfileScreen() {
   const [pendingBackup, setPendingBackup] = useState<BackupData | null>(null)
   const [readingBackup, setReadingBackup] = useState(false)
   const [backupStatus, setBackupStatus] = useState<{ role: 'status' | 'alert'; message: string } | null>(null)
-  const name = form.name.trim()
 
   const update = (changes: Partial<Profile>) => setForm((current) => ({ ...current, ...changes }))
 
@@ -43,9 +41,8 @@ export function EditProfileScreen() {
 
   const save = (event: FormEvent) => {
     event.preventDefault()
-    if (!name) return
     try {
-      saveProfile({ ...form, name, handle: toHandle(form.handle) })
+      saveProfile({ ...form, name: form.name.trim(), handle: toHandle(form.handle) })
     } catch {
       return setError('No queda espacio para guardar los cambios. Prueba sin cambiar la foto.')
     }
@@ -74,7 +71,7 @@ export function EditProfileScreen() {
       try {
         setPendingBackup(parseBackup(raw))
       } catch (error) {
-        setBackupStatus({ role: 'alert', message: error instanceof Error ? error.message : 'El archivo no es un respaldo válido de Amoxtify.' })
+        setBackupStatus({ role: 'alert', message: error instanceof Error ? error.message : 'El archivo no es un respaldo válido de Amoxtlify.' })
       }
     } catch {
       setBackupStatus({ role: 'alert', message: 'No se pudo leer el archivo de respaldo.' })
@@ -112,24 +109,24 @@ export function EditProfileScreen() {
         <div className="cover-picker">
           <label className="cover-picker-choose">
             <ProfilePhoto profile={form} className="profile-avatar profile-avatar--large" />
-            <span className="cover-picker-action">Cambiar foto</span>
+            <span className="cover-picker-action">{form.photo ? 'Cambiar foto' : 'Subir foto'}</span>
             <input type="file" accept="image/*" className="visually-hidden" onChange={pickPhoto} />
           </label>
           {form.photo && (
             <button type="button" className="cover-picker-action cover-picker-action--muted" onClick={() => changePhoto(null)}>
-              Volver a la original
+              Quitar foto
             </button>
           )}
         </div>
 
         <label className="field">
-          <span>Nombre</span>
-          <input required maxLength={MAX_LENGTH} autoComplete="name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
+          <span>Nombre (opcional)</span>
+          <input maxLength={MAX_NAME_LENGTH} autoComplete="name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
         </label>
         <label className="field">
           <span>Usuario (opcional)</span>
           <input
-            maxLength={MAX_LENGTH + 1}
+            maxLength={MAX_NAME_LENGTH + 1}
             placeholder="@usuario"
             autoComplete="off"
             autoCapitalize="none"
@@ -150,7 +147,7 @@ export function EditProfileScreen() {
           <button type="button" className="btn btn--ghost" onClick={back}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn--solid" disabled={!name}>
+          <button type="submit" className="btn btn--solid">
             Guardar
           </button>
         </div>

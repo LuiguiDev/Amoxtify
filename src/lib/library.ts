@@ -112,6 +112,8 @@ export function createBook(draft: BookDraft, dateAdded = todayIso()): Book {
   }
 }
 
+export const asFinished = (book: Book, finish: YearMonth, rating: number | null): Book => ({ ...book, shelf: 'read', dateRead: fromYearMonth(finish), rating })
+
 type Identity = Pick<Book, 'title' | 'author' | 'isbn' | 'isbn13'>
 
 export const normalize = (value: string) =>

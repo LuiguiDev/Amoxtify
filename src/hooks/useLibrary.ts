@@ -83,7 +83,16 @@ export function useLibrary() {
 
   const removeBook = useCallback((id: string) => changeWithUndo(id, { removed: true }), [changeWithUndo])
 
-  const startReading = useCallback(
+  const importBooks = useCallback(
+    (books: Book[], additionalEntries?: readonly StorageEntry[]) => {
+      const ids = new Set(books.map((book) => book.id))
+      commit({ addedBooks: [...latest.current.addedBooks, ...books] }, additionalEntries)
+      return () => commit({ addedBooks: latest.current.addedBooks.filter((added) => !ids.has(added.id)) })
+    },
+    [commit],
+  )
+
+  const addBook = useCallback(
     (book: Book, currentPage: number, cover: string | null) => {
       const entries = currentPage > 0 ? [{ date: book.dateAdded ?? todayIso(), page: currentPage }] : undefined
       commit({
@@ -109,7 +118,8 @@ export function useLibrary() {
     saveEdition,
     finishBook,
     removeBook,
-    startReading,
+    addBook,
+    importBooks,
     setCover,
     backupState: data,
     restoreLibrary: commit,

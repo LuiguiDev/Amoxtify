@@ -30,7 +30,7 @@ describe('reading data backup', () => {
     expect(serializeBackup(backup)).toBe(JSON.stringify(backup, null, 2))
   })
 
-  it.each([state, emptyState])('round-trips saved data, including empty collections', (data) => {
+  it.each([state, emptyState, { ...emptyState, profile: { name: '', handle: '', photo: null } }])('round-trips saved data, including empty collections', (data) => {
     const backup = createBackup(data)
     expect(parseBackup(serializeBackup(backup))).toEqual(backup)
   })
@@ -58,7 +58,7 @@ describe('reading data backup', () => {
     { profile: { name: 'Ana', handle: '', photo: 42 } },
     { favorites: 'local-1' },
   ])('rejects an invalid backup envelope: %j', (changes) => {
-    expect(() => parseBackup(JSON.stringify({ ...createBackup(emptyState), ...changes }))).toThrow('El archivo no es un respaldo válido de Amoxtify.')
+    expect(() => parseBackup(JSON.stringify({ ...createBackup(emptyState), ...changes }))).toThrow('El archivo no es un respaldo válido de Amoxtlify.')
   })
 
   it('filters corrupted collection entries without discarding valid data', () => {

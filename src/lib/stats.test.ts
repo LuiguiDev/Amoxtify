@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyOverrides, createBook, currentlyReading, fromYearMonth, isSameBook, progressPercent, toYearMonth, withEntry } from './library'
+import { applyOverrides, asFinished, createBook, currentlyReading, fromYearMonth, isSameBook, progressPercent, toYearMonth, withEntry } from './library'
 import { bestRatedAuthors, finishedByYear, pagesRead, periodPhrase, periodRange, readingSummary, readingYears, yearlyTotals, type Period } from './stats'
 import { EMMA, ILIADA, QUIJOTE, TEST_BOOKS, TEST_HISTORY, WALDEN } from './testLibrary'
 import type { Book, BookOverride, LibraryBook, Overrides, ProgressEntry, ProgressLog } from './types'
@@ -182,6 +182,17 @@ describe('readingSummary', () => {
     const year = readingSummary(books, 2026)
     expect(year.books[0].shortTitle).toBe('La Ilíada')
     expect(year.pages).toBe(160 + 60 + (400 - 80))
+  })
+
+  it('counts books added as already read in the year they were finished', () => {
+    const draft = { author: 'Emily Brontë', isbn: null, isbn13: null, coverId: null, pages: 350 }
+    const heights = asFinished(createBook({ ...draft, id: 'local-1', title: 'Cumbres borrascosas' }, '2026-12-26'), { year: 2021, month: null }, 4.5)
+    const poems = asFinished(createBook({ ...draft, id: 'local-2', title: 'Poemas' }, '2026-12-26'), { year: 2025, month: 12 }, null)
+    const books = libraryWith({}, {}, [heights, poems])
+    expect(currentlyReading(books)).toHaveLength(currentlyReading(library).length)
+    expect(readingSummary(books, 2021)).toMatchObject({ pages: 350, topAuthor: { name: 'Emily Brontë', count: 1, averageRating: 4.5 } })
+    expect(readingSummary(books, 2025).books.map((book) => book.id)).toEqual(['maquina', 'local-2', 'invisible', 'orgullo'])
+    expect(readingSummary(books, 2026).pages).toBe(readingSummary(library, 2026).pages)
   })
 
   it('lists years with pages read even without finished books', () => {
