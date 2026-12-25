@@ -1,5 +1,6 @@
 import { detailsFormFromBook, type BookDetailsSubmission } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
+import { useSaveError } from '../hooks/useSaveError'
 import type { BookOverride, EditionChanges, LibraryBook } from '../lib/types'
 
 interface Props {
@@ -7,9 +8,12 @@ interface Props {
   authors: string[]
   onBack: () => void
   onSave: (changes: EditionChanges) => void
+  onRemove?: () => void
 }
 
-export function EditEditionScreen({ book, authors, onBack, onSave }: Props) {
+export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: Props) {
+  const { error, attempt } = useSaveError()
+
   const save = ({ draft, currentPage, cover }: BookDetailsSubmission) => {
     const patch: BookOverride = {}
     if (draft.title !== book.title) patch.title = draft.title
@@ -38,6 +42,17 @@ export function EditEditionScreen({ book, authors, onBack, onSave }: Props) {
         onCancel={onBack}
         onSubmit={save}
       />
+
+      {onRemove && (
+        <button type="button" className="btn btn--danger" onClick={() => attempt(onRemove)}>
+          Eliminar libro
+        </button>
+      )}
+      {error && (
+        <p className="status" role="alert">
+          {error}
+        </p>
+      )}
     </>
   )
 }

@@ -24,6 +24,13 @@ export function BookScreen({ action }: { action: Action }) {
   if (removing) return null
   if (!book) return <Navigate replace to={fallback} />
 
+  const remove = () => {
+    const undo = removeBook(book.id)
+    setRemoving(true)
+    setToast({ message: `Eliminaste «${book.shortTitle}»`, undo })
+    back()
+  }
+
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
       <BackLink label={editingRead ? 'Editar lectura' : action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
@@ -34,6 +41,7 @@ export function BookScreen({ action }: { action: Action }) {
           authors={authors}
           onBack={back}
           onSave={(changes) => saveEdition(book.id, changes)}
+          onRemove={editingRead ? undefined : remove}
         />
       )}
       {action === 'editar' && (
@@ -45,12 +53,7 @@ export function BookScreen({ action }: { action: Action }) {
             back()
           }}
           onChangeCover={(cover) => setCover(book.id, cover)}
-          onRemove={() => {
-            const undo = removeBook(book.id)
-            setRemoving(true)
-            setToast({ message: `Eliminaste «${book.shortTitle}»`, undo })
-            back()
-          }}
+          onRemove={remove}
         />
       )}
       {action === 'calificar' && (
