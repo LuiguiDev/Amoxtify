@@ -5,6 +5,7 @@ import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
 import { downloadBackup, parseBackup, type BackupData } from '../lib/backup'
 import { profilePhotoFromFile } from '../lib/covers'
+import { countLabel } from '../lib/format'
 import { toHandle } from '../lib/profile'
 import type { Profile } from '../lib/types'
 
@@ -53,8 +54,10 @@ export function EditProfileScreen() {
 
   const exportBackup = () => {
     try {
-      downloadBackup(getBackupData())
-      setBackupStatus({ role: 'status', message: 'Respaldo descargado.' })
+      const backup = getBackupData()
+      const books = backup.addedBooks.filter(({ id }) => !backup.overrides[id]?.removed)
+      downloadBackup(backup)
+      setBackupStatus({ role: 'status', message: `Respaldo descargado con ${countLabel(books.length, 'libro', 'libros')}.` })
     } catch {
       setBackupStatus({ role: 'alert', message: 'No se pudo descargar el respaldo.' })
     }

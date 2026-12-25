@@ -2,9 +2,21 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { CSV_BOOKS, MOCK_HISTORY, MOCK_PROGRESS } from '../data'
 import { unifyAuthors } from '../lib/authors'
 import { applyOverrides, todayIso, withEntry } from '../lib/library'
-import { loadLibrary, saveLibrary, type LibraryData } from '../lib/libraryStorage'
+import { loadLibrary, saveLibrary, withBaseBooks, type LibraryData } from '../lib/libraryStorage'
 import type { StorageEntry } from '../lib/storage'
 import type { Book, BookOverride, EditionChanges, LibraryBook, Overrides, ProgressEntry, ProgressLog } from '../lib/types'
+
+const withGoodreadsBooks = (data: LibraryData) => withBaseBooks(data, { books: CSV_BOOKS, progress: MOCK_PROGRESS, history: MOCK_HISTORY })
+
+function loadWholeLibrary(): LibraryData {
+  const saved = loadLibrary()
+  const whole = withGoodreadsBooks(saved)
+  try {
+    return saveLibrary(localStorage, saved, whole)
+  } catch {
+    return whole
+  }
+}
 
 function withRecord<T>(record: Record<string, T>, id: string, value: NoInfer<T> | undefined): Record<string, T> {
   if (record[id] === value) return record
@@ -21,7 +33,7 @@ const withPage = (history: ProgressLog, book: LibraryBook, page: number) =>
   book.shelf === 'read' || page === book.currentPage ? history : withRecord(history, book.id, withEntry(book.history, { date: todayIso(), page }))
 
 export function useLibrary() {
-  const [data, setData] = useState(loadLibrary)
+  const [data, setData] = useState(loadWholeLibrary)
   const latest = useRef(data)
   const { overrides, addedBooks, covers, history } = data
 
@@ -30,8 +42,13 @@ export function useLibrary() {
     setData(latest.current)
   }, [])
 
+  const restoreLibrary = useCallback(
+    (backup: LibraryData, additionalEntries: readonly StorageEntry[]) => commit(withGoodreadsBooks(backup), additionalEntries),
+    [commit],
+  )
+
   const books = useMemo(
-    () => unifyAuthors(applyOverrides([...CSV_BOOKS, ...addedBooks], MOCK_PROGRESS, overrides, covers, { ...MOCK_HISTORY, ...history })),
+    () => unifyAuthors(applyOverrides(addedBooks, {}, overrides, covers, history)),
     [addedBooks, overrides, covers, history],
   )
 
@@ -113,6 +130,6 @@ export function useLibrary() {
     startReading,
     setCover,
     backupState: data,
-    restoreLibrary: commit,
+    restoreLibrary,
   }
 }
