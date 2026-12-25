@@ -18,7 +18,7 @@ const withPatch = (overrides: Overrides, id: string, patch: BookOverride) =>
   Object.keys(patch).length ? withRecord(overrides, id, { ...overrides[id], ...patch }) : overrides
 
 const withPage = (history: ProgressLog, book: LibraryBook, page: number) =>
-  page === book.currentPage ? history : withRecord(history, book.id, withEntry(book.history, { date: todayIso(), page }))
+  book.shelf === 'read' || page === book.currentPage ? history : withRecord(history, book.id, withEntry(book.history, { date: todayIso(), page }))
 
 export function useLibrary() {
   const [data, setData] = useState(loadLibrary)

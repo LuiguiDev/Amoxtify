@@ -15,9 +15,10 @@ export function BookScreen({ action }: { action: Action }) {
   const { state } = useLocation()
   const navigate = useNavigate()
   const [removing, setRemoving] = useState(false)
-  const { reading, read, readColors, authors, updateBook, saveEdition, setCover, removeBook, setToast } = useApp()
-  const book = (action === 'edicion' ? reading : read).find((item) => item.id === bookId)
-  const fallback = action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
+  const { shelf, read, readColors, authors, updateBook, saveEdition, setCover, removeBook, setToast } = useApp()
+  const book = (action === 'edicion' ? shelf : read).find((item) => item.id === bookId)
+  const editingRead = action === 'edicion' && book?.shelf === 'read'
+  const fallback = editingRead ? `/lecturas/${book.id}/editar` : action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
   const back = useBack(fallback)
   // Removing the book invalidates the route before the browser finishes going back.
   if (removing) return null
@@ -25,7 +26,7 @@ export function BookScreen({ action }: { action: Action }) {
 
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
-      <BackLink label={action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
+      <BackLink label={editingRead ? 'Editar lectura' : action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
 
       {action === 'edicion' && (
         <EditEditionScreen

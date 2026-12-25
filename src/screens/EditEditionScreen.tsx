@@ -34,6 +34,7 @@ export function EditEditionScreen({ book, authors, onBack, onSave }: Props) {
         authors={authors}
         cancelLabel="Cancelar"
         submitLabel="Actualizar"
+        showProgress={book.shelf !== 'read'}
         onCancel={onBack}
         onSubmit={save}
       />

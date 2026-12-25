@@ -11,11 +11,12 @@ interface Props {
   authors: string[]
   cancelLabel: string
   submitLabel: string
+  showProgress?: boolean
   onCancel: () => void
   onSubmit: (submission: BookDetailsSubmission) => void
 }
 
-export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, onCancel, onSubmit }: Props) {
+export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, showProgress = true, onCancel, onSubmit }: Props) {
   const authorsId = useId()
   const [form, setForm] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
@@ -84,19 +85,21 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
           <span>Páginas</span>
           <input type="number" inputMode="numeric" min={1} value={form.pages} onChange={(event) => update({ pages: event.target.value })} />
         </label>
-        <label className="field">
-          <span>Página actual</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={positiveInt(form.pages) ?? undefined}
-            placeholder="0"
-            className="field-input--value"
-            value={form.currentPage}
-            onChange={(event) => update({ currentPage: event.target.value })}
-          />
-        </label>
+        {showProgress && (
+          <label className="field">
+            <span>Página actual</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={positiveInt(form.pages) ?? undefined}
+              placeholder="0"
+              className="field-input--value"
+              value={form.currentPage}
+              onChange={(event) => update({ currentPage: event.target.value })}
+            />
+          </label>
+        )}
       </div>
       {error && (
         <p className="status" role="alert">

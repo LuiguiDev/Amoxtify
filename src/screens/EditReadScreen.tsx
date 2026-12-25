@@ -1,14 +1,19 @@
 import { useState, type FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { CoverPicker } from '../components/CoverPicker'
 import { StarRating } from '../components/StarRating'
 import { useSaveError } from '../hooks/useSaveError'
 import type { CoverColors } from '../lib/covers'
-import { MONTH_NAMES } from '../lib/format'
-import { fromYearMonth, todayIso, toYearMonth } from '../lib/library'
+import { countLabel, MONTH_NAMES } from '../lib/format'
+import { fromYearMonth, todayIso, toYearMonth, type YearMonth } from '../lib/library'
 import { finishedOn } from '../lib/stats'
 import type { BookOverride, LibraryBook } from '../lib/types'
 
 const YEARS_BACK = 30
+
+interface Draft extends YearMonth {
+  rating: number
+}
 
 interface Props {
   book: LibraryBook
@@ -22,12 +27,21 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
   const [coverError, setCoverError] = useState<string | null>(null)
   const { error, attempt } = useSaveError()
   const finished = toYearMonth(finishedOn(book) ?? todayIso())
-  const [rating, setRating] = useState(book.rating ?? 0)
-  const [year, setYear] = useState(finished.year)
-  const [month, setMonth] = useState(finished.month)
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const [initial] = useState<Draft>(state?.draft ?? { ...finished, rating: book.rating ?? 0 })
+  const [rating, setRating] = useState(initial.rating)
+  const [year, setYear] = useState(initial.year)
+  const [month, setMonth] = useState(initial.month)
   const [currentYear] = useState(() => new Date().getFullYear())
   const firstYear = Math.min(finished.year, currentYear - YEARS_BACK)
   const years = Array.from({ length: currentYear - firstYear + 1 }, (_, index) => currentYear - index)
+
+  const editEdition = async () => {
+    const draft: Draft = { rating, year, month }
+    await navigate('.', { replace: true, preventScrollReset: true, state: { ...state, draft } })
+    navigate(`/lecturas/${book.id}/edicion`, { state: { fromList: true } })
+  }
 
   const save = (event: FormEvent) => {
     event.preventDefault()
@@ -48,6 +62,10 @@ export function EditReadScreen({ book, colors, onSave, onRemove, onChangeCover }
         <header className="screen-header">
           <h2 className="book-title">{book.shortTitle}</h2>
           <p className="subtitle">{book.author}</p>
+          <p className="subtitle">{book.pages ? countLabel(book.pages, 'página', 'páginas') : 'Páginas sin registrar'}</p>
+          <button type="button" className="link-btn" onClick={editEdition}>
+            Editar edición
+          </button>
         </header>
       </div>
 

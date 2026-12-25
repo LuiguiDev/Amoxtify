@@ -676,6 +676,11 @@ select:focus-visible,
   gap: 16px;
 }
 
+.book-header .link-btn {
+  align-self: flex-start;
+  padding: 8px 0;
+}
+
 .book-title {
   overflow-wrap: anywhere;
 }

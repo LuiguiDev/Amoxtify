@@ -278,6 +278,22 @@ describe('pagesRead', () => {
     expect(pagesBy(book, [2026, 'all'])).toEqual([1037, 1037])
   })
 
+  it('keeps the recorded pages of a finished book without a page count', () => {
+    const book = createBook({ id: 'local-1', title: 'Los neutrinos', author: 'Juan Antonio Caballero', isbn: null, isbn13: null, coverId: null, pages: null }, '2025-11-01')
+    const finish = (override: BookOverride, history: ProgressEntry[]) =>
+      applyOverrides([book], {}, { [book.id]: { shelf: 'read', dateRead: '2026-03-01', ...override } }, {}, { [book.id]: history })[0]
+    const history = [
+      { date: '2025-12-20', page: 100 },
+      { date: '2026-02-01', page: 250 },
+    ]
+
+    const finished = finish({}, history)
+    expect(finished.currentPage).toBe(250)
+    expect([pagesRead(finished, 2025), pagesRead(finished, 2026), pagesRead(finished, 'all')]).toEqual([100, 150, 250])
+    expect(pagesRead(finish({ pages: 300 }, history), 'all')).toBe(300)
+    expect(pagesRead(finish({}, []), 'all')).toBe(0)
+  })
+
   it('nets corrections without going negative', () => {
     const book = quijote([
       { date: '2025-06-01', page: 300 },

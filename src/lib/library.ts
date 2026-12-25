@@ -27,7 +27,8 @@ export function applyOverrides(
     const undatedPage = override.currentPage ?? progress[book.id]
     const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
     const history = [...(log[book.id] ?? undated)].sort(byDate)
-    const currentPage = shelf === 'read' ? pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, pages)
+    const lastPage = history.at(-1)?.page ?? 0
+    const currentPage = shelf === 'read' ? pages ?? lastPage : clampPage(lastPage, pages)
     const rating = override.rating === undefined ? book.rating : override.rating
     return {
       ...book,
