@@ -3,7 +3,7 @@ import { BackLink } from '../components/BackLink'
 import { ProfilePhoto } from '../components/ProfilePhoto'
 import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
-import { downloadBackup, parseBackup, type BackupData } from '../lib/backup'
+import { bookCount, downloadBackup, parseBackup, type BackupData } from '../lib/backup'
 import { profilePhotoFromFile } from '../lib/covers'
 import { countLabel } from '../lib/format'
 import { toHandle } from '../lib/profile'
@@ -55,9 +55,8 @@ export function EditProfileScreen() {
   const exportBackup = () => {
     try {
       const backup = getBackupData()
-      const books = backup.addedBooks.filter(({ id }) => !backup.overrides[id]?.removed)
       downloadBackup(backup)
-      setBackupStatus({ role: 'status', message: `Respaldo descargado con ${countLabel(books.length, 'libro', 'libros')}.` })
+      setBackupStatus({ role: 'status', message: `Respaldo descargado con ${countLabel(bookCount(backup), 'libro', 'libros')}.` })
     } catch {
       setBackupStatus({ role: 'alert', message: 'No se pudo descargar el respaldo.' })
     }
@@ -176,8 +175,8 @@ export function EditProfileScreen() {
           <div className="section glass backup-confirm">
             <h3 className="eyebrow">¿Restaurar respaldo?</h3>
             <p className="subtitle">
-              Respaldo del <time dateTime={pendingBackup.exportedAt}>{backupDate.format(new Date(pendingBackup.exportedAt))}</time>.
-              Al restaurarlo, se reemplazarán todos tus datos actuales.
+              Respaldo del <time dateTime={pendingBackup.exportedAt}>{backupDate.format(new Date(pendingBackup.exportedAt))}</time> con{' '}
+              {countLabel(bookCount(pendingBackup), 'libro', 'libros')}. Al restaurarlo, se reemplazarán todos tus datos actuales.
             </p>
             <div className="btn-row">
               <button

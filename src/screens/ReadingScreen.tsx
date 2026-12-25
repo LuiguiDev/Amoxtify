@@ -59,7 +59,11 @@ export function ReadingScreen({ section }: { section: Section }) {
     </ul>
   ) : (
     <div className="glass empty">
-      <p>Terminaste todo lo que tenías en curso. Revisa tu resumen en «Estadísticas».</p>
+      <p>
+        {read.length
+          ? 'Terminaste todo lo que tenías en curso. Revisa tu resumen en «Estadísticas».'
+          : 'Aún no tienes lecturas. Añade el libro que estás leyendo.'}
+      </p>
       <Link className="btn btn--outline" to="/agregar">
         Añadir lectura
       </Link>

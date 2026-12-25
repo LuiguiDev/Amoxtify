@@ -9,7 +9,6 @@ export const byDate = (a: ProgressEntry, b: ProgressEntry) => a.date.localeCompa
 
 export function applyOverrides(
   books: Book[],
-  progress: Record<string, number>,
   overrides: Overrides,
   covers: Covers = {},
   log: ProgressLog = {},
@@ -24,8 +23,7 @@ export function applyOverrides(
     const isbn13 = override.isbn13 === undefined ? book.isbn13 : override.isbn13
     const coverId = override.coverId === undefined ? book.coverId : override.coverId
     const pages = override.pages === undefined ? book.pages : override.pages
-    const undatedPage = override.currentPage ?? progress[book.id]
-    const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
+    const undated = override.currentPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: override.currentPage }]
     const history = [...(log[book.id] ?? undated)].sort(byDate)
     const lastPage = history.at(-1)?.page ?? 0
     const currentPage = shelf === 'read' ? pages ?? lastPage : clampPage(lastPage, pages)

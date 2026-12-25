@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { BACKUP_VERSION, backupFileName, createBackup, parseBackup, serializeBackup, type BackupState } from './backup'
-import { createBook } from './library'
+import { BACKUP_VERSION, backupFileName, bookCount, createBackup, parseBackup, serializeBackup, type BackupState } from './backup'
+import { applyOverrides, createBook } from './library'
+import { TEST_BOOKS, TEST_HISTORY, WALDEN } from './testLibrary'
 
 const emptyState: BackupState = {
   overrides: {},
@@ -32,6 +33,14 @@ describe('reading data backup', () => {
   it.each([state, emptyState])('round-trips saved data, including empty collections', (data) => {
     const backup = createBackup(data)
     expect(parseBackup(serializeBackup(backup))).toEqual(backup)
+  })
+
+  it('is enough to rebuild the whole library', () => {
+    const whole = { ...state, addedBooks: [...TEST_BOOKS, book], history: { ...TEST_HISTORY, ...state.history }, overrides: { ...state.overrides, [WALDEN]: { removed: true } } }
+    const backup = parseBackup(serializeBackup(createBackup(whole)))
+    const library = ({ addedBooks, overrides, covers, history }: BackupState) => applyOverrides(addedBooks, overrides, covers, history)
+    expect(library(backup)).toEqual(library(whole))
+    expect(bookCount(backup)).toBe(library(whole).length)
   })
 
   it.each(['', '{', 'not JSON'])('rejects invalid JSON: %j', (raw) => {

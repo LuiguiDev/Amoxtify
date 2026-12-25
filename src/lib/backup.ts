@@ -20,6 +20,8 @@ export function createBackup(data: BackupState): BackupData {
   return { version: BACKUP_VERSION, exportedAt: new Date().toISOString(), ...data }
 }
 
+export const bookCount = ({ addedBooks, overrides }: BackupData) => addedBooks.filter(({ id }) => !overrides[id]?.removed).length
+
 export function serializeBackup(data: BackupData): string {
   return JSON.stringify(data, null, 2)
 }

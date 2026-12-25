@@ -1,5 +1,4 @@
 import type { BackupState } from './backup'
-import { todayIso } from './library'
 import { loadRecord, readStorage, writeStorageAtomically, type StorageEntry } from './storage'
 import type { Book, BookOverride, ProgressEntry, ProgressLog } from './types'
 
@@ -33,25 +32,6 @@ export function loadLibrary(): LibraryData {
     covers: loadRecord<string>(LIBRARY_KEYS.covers),
     history: loadHistory(),
   }
-}
-
-export interface BaseLibrary {
-  books: Book[]
-  progress: Record<string, number>
-  history: ProgressLog
-}
-
-export function withBaseBooks(data: LibraryData, base: BaseLibrary): LibraryData {
-  const saved = new Set(data.addedBooks.map((book) => book.id))
-  const missing = base.books.filter((book) => !saved.has(book.id))
-  if (!missing.length) return data
-
-  const history = missing.flatMap(({ id, dateAdded }): [string, ProgressEntry[]][] => {
-    const page = data.overrides[id]?.currentPage ?? base.progress[id]
-    const entries = base.history[id] ?? (page === undefined ? undefined : [{ date: dateAdded ?? todayIso(), page }])
-    return entries ? [[id, entries]] : []
-  })
-  return { ...data, addedBooks: [...missing, ...data.addedBooks], history: { ...Object.fromEntries(history), ...data.history } }
 }
 
 export function saveLibrary(
