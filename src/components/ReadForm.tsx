@@ -1,0 +1,138 @@
+import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { useSaveError } from '../hooks/useSaveError'
+import type { CoverColors } from '../lib/covers'
+import { shortTitle } from '../lib/goodreads'
+import { readingSpan, todayIso } from '../lib/library'
+import { BookCover } from './BookCover'
+import { submissionFromForm, type BookDetailsFormValue, type BookDetailsSubmission } from './bookDetails'
+import { BookDetailsFields } from './BookDetailsFields'
+import { reviewDates, reviewError, type ReviewValue } from './review'
+import { ReviewFields } from './ReviewFields'
+
+const TABS = [
+  { id: 'resena', label: 'Reseña' },
+  { id: 'edicion', label: 'Edición' },
+] as const
+
+type Tab = (typeof TABS)[number]['id']
+
+interface Props {
+  initialEdition: BookDetailsFormValue
+  initialReview: ReviewValue
+  authors: string[]
+  colors?: CoverColors
+  /** Without a review the form is only the edition, with "Página actual". */
+  review: boolean
+  submitLabel: string
+  secondaryLabel: string
+  secondaryDanger?: boolean
+  onSecondary: () => void
+  onSubmit: (submission: BookDetailsSubmission, review: ReviewValue) => void
+}
+
+export function ReadForm({ initialEdition, initialReview, authors, colors, review, submitLabel, secondaryLabel, secondaryDanger, onSecondary, onSubmit }: Props) {
+  const [tab, setTab] = useState<Tab>(initialEdition.title.trim() ? 'resena' : 'edicion')
+  const { error, attempt } = useSaveError()
+  const [formError, setFormError] = useState<string | null>(null)
+  const [edition, setEdition] = useState(initialEdition)
+  const [reviewValue, setReviewValue] = useState(initialReview)
+  const shown = review ? tab : 'edicion'
+  const today = todayIso()
+  const { days } = readingSpan({ history: [], dateAdded: null, ...reviewDates(reviewValue, today) })
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError(null)
+    const form = event.currentTarget
+    if (!edition.title.trim() || !form.checkValidity()) {
+      flushSync(() => setTab('edicion'))
+      form.reportValidity()
+      return
+    }
+    const invalid = review ? reviewError(reviewValue, today) : null
+    if (invalid) {
+      setTab('resena')
+      setFormError(invalid)
+      return
+    }
+    attempt(() => onSubmit(submissionFromForm(edition, authors), reviewValue))
+  }
+
+  return (
+    <>
+      {review && (
+        <div className="tabs" role="tablist" aria-label="Datos de la lectura">
+          {TABS.map((option) => (
+            <button
+              key={option.id}
+              id={`read-tab-${option.id}`}
+              type="button"
+              role="tab"
+              className="tab"
+              aria-selected={option.id === tab}
+              aria-controls={`read-panel-${option.id}`}
+              onClick={() => setTab(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <form className="add-form" noValidate onSubmit={save}>
+        {review && (
+          <div id="read-panel-resena" className="add-form" role="tabpanel" aria-labelledby="read-tab-resena" hidden={shown !== 'resena'}>
+            <div className="book-header">
+              <BookCover book={{ ...edition, shortTitle: shortTitle(edition.title) }} colors={colors} size="card" photo />
+              <header className="screen-header">
+                <h2 className="book-title">{shortTitle(edition.title)}</h2>
+                <p className="subtitle">{edition.author.trim() || 'Autor desconocido'}</p>
+              </header>
+            </div>
+
+            <ReviewFields value={reviewValue} days={days} onChange={(changes) => setReviewValue((current) => ({ ...current, ...changes }))} />
+          </div>
+        )}
+
+        <div
+          id="read-panel-edicion"
+          className="add-form"
+          role={review ? 'tabpanel' : undefined}
+          aria-labelledby={review ? 'read-tab-edicion' : undefined}
+          hidden={shown !== 'edicion'}
+        >
+          <BookDetailsFields
+            value={edition}
+            authors={authors}
+            showProgress={!review}
+            onChange={(changes) => setEdition((current) => ({ ...current, ...changes }))}
+            onError={setFormError}
+          />
+        </div>
+
+        {(formError ?? error) && (
+          <p className="status" role="alert">
+            {formError ?? error}
+          </p>
+        )}
+
+        <div className="btn-row">
+          <button
+            type="button"
+            className={secondaryDanger ? 'btn btn--danger' : 'btn btn--ghost'}
+            onClick={() => {
+              setFormError(null)
+              attempt(onSecondary)
+            }}
+          >
+            {secondaryLabel}
+          </button>
+          <button type="submit" className="btn btn--solid" disabled={!review && !edition.title.trim()}>
+            {submitLabel}
+          </button>
+        </div>
+      </form>
+    </>
+  )
+}

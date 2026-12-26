@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readingSpan, sortByLatestProgress } from './library'
+import { applyOverrides, asFinished, createBook, readingSpan, sortByLatestProgress } from './library'
 
 describe('sortByLatestProgress', () => {
   it('orders books by their latest progress date rather than start date or page', () => {
@@ -71,5 +71,41 @@ describe('readingSpan', () => {
 
   it('uses today when the book has no finish date yet', () => {
     expect(readingSpan({ history: [], dateAdded: '2026-12-10', dateRead: null }, '2026-12-18')).toEqual({ start: '2026-12-10', end: '2026-12-18', days: 8 })
+  })
+})
+
+describe('readingSpan with a given start', () => {
+  it('prefers the start the reader gave over the progress history', () => {
+    const history = [{ date: '2026-11-14', page: 20 }]
+    expect(readingSpan({ history, dateAdded: '2026-11-10', dateRead: '2026-12-20', dateStarted: '2026-12-10' })).toEqual({ start: '2026-12-10', end: '2026-12-20', days: 10 })
+  })
+
+  it('keeps a start without day or month, without counting days', () => {
+    expect(readingSpan({ history: [], dateAdded: '2026-12-26', dateRead: '2024-03', dateStarted: '2023' })).toEqual({ start: '2023', end: '2024-03', days: null })
+    expect(readingSpan({ history: [], dateAdded: '2026-12-26', dateRead: '2024', dateStarted: '2024-02-01' })).toMatchObject({ start: '2024-02-01', days: null })
+  })
+
+  it('has no start when the reader does not remember it or it is after the finish', () => {
+    expect(readingSpan({ history: [], dateAdded: '2026-12-20', dateRead: '2026-12-20', dateStarted: null }).start).toBeNull()
+    expect(readingSpan({ history: [], dateAdded: null, dateRead: '2024-03', dateStarted: '2024-04' }).start).toBeNull()
+  })
+})
+
+describe('start of a book that entered the library already read', () => {
+  const draft = { id: 'local-1', title: 'Pedro Páramo', author: 'Juan Rulfo', isbn: null, isbn13: null, coverId: null, pages: 124 }
+
+  it('is unknown unless given, instead of the day it was added', () => {
+    const added = asFinished(createBook(draft, '2026-12-26'), '2026-12-26', null)
+    expect(readingSpan(applyOverrides([added], {})[0]).start).toBeNull()
+    expect(readingSpan(applyOverrides([added], { [draft.id]: { dateStarted: '2026-12-01' } })[0])).toMatchObject({ start: '2026-12-01', days: 25 })
+    const imported = { ...createBook(draft, '2020-05-02'), shelf: 'read' as const, dateRead: '2020-05-02' }
+    expect(readingSpan(applyOverrides([imported], {})[0]).start).toBeNull()
+  })
+
+  it('still comes from the day it was added when it was finished in the app', () => {
+    const [book] = applyOverrides([createBook(draft, '2026-12-01')], { [draft.id]: { shelf: 'read', dateRead: '2026-12-20' } })
+    expect(readingSpan(book)).toMatchObject({ start: '2026-12-01', days: 19 })
+    const [cleared] = applyOverrides([createBook(draft, '2026-12-01')], { [draft.id]: { shelf: 'read', dateRead: '2026-12-20', dateStarted: null } })
+    expect(readingSpan(cleared).start).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { BackLink } from '../components/BackLink'
 import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
@@ -13,7 +13,8 @@ export function BookScreen({ action }: { action: Action }) {
   const { bookId } = useParams()
   const { state } = useLocation()
   const [removing, setRemoving] = useState(false)
-  const { shelf, read, readColors, authors, updateBook, saveEdition, removeBook, setToast } = useApp()
+  const navigate = useNavigate()
+  const { shelf, read, readColors, authors, saveEdition, removeBook, setToast } = useApp()
   const book = (action === 'edicion' ? shelf : read).find((item) => item.id === bookId)
   const fallback = action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
   const back = useBack(fallback)
@@ -47,14 +48,17 @@ export function BookScreen({ action }: { action: Action }) {
           book={book}
           authors={authors}
           colors={readColors.get(book.id)}
+          title={state?.thenShare ? 'Tu reseña' : undefined}
+          submitLabel={state?.thenShare ? 'Guardar y compartir' : undefined}
           onSave={(changes) => {
             saveEdition(book.id, changes)
-            back()
+            if (state?.thenShare) navigate(`/lecturas/${book.id}/compartir`, { replace: true, state: { fromList: state.fromList, backLabel: state.backLabel } })
+            else back()
           }}
           onRemove={remove}
         />
       )}
-      {action === 'compartir' && <FinishShareScreen book={book} onChange={(patch) => updateBook(book.id, patch)} />}
+      {action === 'compartir' && <FinishShareScreen book={book} />}
     </main>
   )
 }
