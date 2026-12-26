@@ -63,7 +63,12 @@ export function AddBookDetailsScreen() {
           const book = finished ? asFinished(started, dateRead, review.rating || null, dateStarted) : started
           const undo = finished ? addBook(book, 0, cover, review.opinion) : addBook(book, currentPage, cover)
           setToast({ message: `Añadiste «${book.shortTitle}»`, undo })
-          navigate(finished ? `/lecturas/${book.id}/compartir` : '/lecturas', { replace: true })
+          const target = finished ? `/lecturas/${book.id}/compartir` : '/lecturas'
+          if (state?.step === 'resena') {
+            // The review step is its own history entry: drop it first, so going back from "Compartir" does not reopen this form.
+            window.addEventListener('popstate', () => navigate(target, { replace: true }), { once: true })
+            navigate(-1)
+          } else navigate(target, { replace: true })
         }}
       />
     </>
