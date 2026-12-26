@@ -26,7 +26,12 @@ export function StatsScreen({ section }: { section: Section }) {
   const period: Period = years.includes(selectedYear) ? selectedYear : 'all'
   const summary = useMemo(() => readingSummary(books, period), [books, period])
   const { from, to } = summary
-  const empty = section === 'evolucion' ? read.length === 0 : summary.books.length === 0
+  const notice =
+    (section === 'evolucion' ? read.length === 0 : summary.books.length === 0)
+      ? 'Cuando añadas más libros podrás ver tus estadísticas'
+      : section === 'evolucion' && years.length < 2
+        ? 'Aquí verás tu evolución año con año cuando tengas lecturas en más de un año'
+        : null
 
   return (
     <main className="screen">
@@ -67,8 +72,8 @@ export function StatsScreen({ section }: { section: Section }) {
       </div>
 
       <div id="stats-panel" className="stats-panel" role="tabpanel" aria-labelledby={`tab-${section}`}>
-        {empty ? (
-          <p className="glass empty">Cuando añadas más libros podrás ver tus estadísticas</p>
+        {notice ? (
+          <p className="glass empty">{notice}</p>
         ) : (
           <>
             {section === 'resumen' && (
