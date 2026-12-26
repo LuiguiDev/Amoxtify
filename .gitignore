@@ -24,3 +24,6 @@ propuesta_de_diseño/
 *.njsproj
 *.sln
 *.sw?
+
+# Reading data backups exported from the app
+amoxtlify-respaldo-*.json

@@ -9,7 +9,6 @@ export const byDate = (a: ProgressEntry, b: ProgressEntry) => a.date.localeCompa
 
 export function applyOverrides(
   books: Book[],
-  progress: Record<string, number>,
   overrides: Overrides,
   covers: Covers = {},
   log: ProgressLog = {},
@@ -24,10 +23,10 @@ export function applyOverrides(
     const isbn13 = override.isbn13 === undefined ? book.isbn13 : override.isbn13
     const coverId = override.coverId === undefined ? book.coverId : override.coverId
     const pages = override.pages === undefined ? book.pages : override.pages
-    const undatedPage = override.currentPage ?? progress[book.id]
-    const undated = undatedPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: undatedPage }]
+    const undated = override.currentPage === undefined ? [] : [{ date: book.dateAdded ?? todayIso(), page: override.currentPage }]
     const history = [...(log[book.id] ?? undated)].sort(byDate)
-    const currentPage = shelf === 'read' ? pages ?? 0 : clampPage(history.at(-1)?.page ?? 0, pages)
+    const lastPage = history.at(-1)?.page ?? 0
+    const currentPage = shelf === 'read' ? pages ?? lastPage : clampPage(lastPage, pages)
     const rating = override.rating === undefined ? book.rating : override.rating
     return {
       ...book,
@@ -70,6 +69,17 @@ export function currentlyReading(books: LibraryBook[]): LibraryBook[] {
     .map(({ book }) => book)
 }
 
+export function sortByLatestProgress<T extends Pick<LibraryBook, 'history' | 'dateAdded'>>(books: readonly T[]): T[] {
+  return [...books].sort((a, b) => {
+    const aDate = a.history.at(-1)?.date
+    const bDate = b.history.at(-1)?.date
+    if (aDate === undefined && bDate === undefined) return (b.dateAdded ?? '').localeCompare(a.dateAdded ?? '')
+    if (aDate === undefined) return 1
+    if (bDate === undefined) return -1
+    return bDate.localeCompare(aDate)
+  })
+}
+
 export function progressPercent(book: Pick<LibraryBook, 'currentPage' | 'pages'>): number | null {
   return book.pages ? Math.floor((book.currentPage / book.pages) * 100) : null
 }
@@ -101,6 +111,8 @@ export function createBook(draft: BookDraft, dateAdded = todayIso()): Book {
     shelfPosition: null,
   }
 }
+
+export const asFinished = (book: Book, finish: YearMonth, rating: number | null): Book => ({ ...book, shelf: 'read', dateRead: fromYearMonth(finish), rating })
 
 type Identity = Pick<Book, 'title' | 'author' | 'isbn' | 'isbn13'>
 

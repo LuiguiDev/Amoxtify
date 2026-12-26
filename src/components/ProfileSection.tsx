@@ -17,7 +17,7 @@ export function ProfileSection() {
       <header className="profile">
         <ProfilePhoto profile={profile} className="profile-avatar" />
         <div className="profile-identity">
-          <h1 className="profile-name gt gt--light clamp">{profile.name}</h1>
+          <h1 className="profile-name gt gt--light clamp">{profile.name || 'Tu perfil'}</h1>
           {profile.handle && <p className="profile-handle">{profile.handle}</p>}
           <Link className="btn btn--ghost profile-edit" to="/estadisticas/perfil" state={{ fromList: true }}>
             Editar perfil

@@ -34,7 +34,7 @@ const byFinish = (a: LibraryBook, b: LibraryBook) => (finishedOn(b) ?? '').local
 
 function progressSeries(book: LibraryBook): ProgressEntry[] {
   const finished = finishedOn(book)
-  return finished ? [...book.history, { date: endOf(finished), page: book.pages ?? 0 }].sort(byDate) : book.history
+  return finished ? [...book.history, { date: endOf(finished), page: book.currentPage }].sort(byDate) : book.history
 }
 
 const pageOn = (series: ProgressEntry[], date: string) => series.findLast((entry) => entry.date <= date)?.page ?? 0

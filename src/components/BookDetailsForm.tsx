@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { findAuthor } from '../lib/authors'
 import { shortTitle } from '../lib/goodreads'
 import { clampPage } from '../lib/library'
+import { saveErrorMessage } from '../lib/storage'
 import { positiveInt, type BookDetailsFormValue, type BookDetailsSubmission } from './bookDetails'
 import { CoverPicker } from './CoverPicker'
 
@@ -10,11 +11,13 @@ interface Props {
   authors: string[]
   cancelLabel: string
   submitLabel: string
+  showProgress?: boolean
+  children?: ReactNode
   onCancel: () => void
   onSubmit: (submission: BookDetailsSubmission) => void
 }
 
-export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, onCancel, onSubmit }: Props) {
+export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, showProgress = true, children, onCancel, onSubmit }: Props) {
   const authorsId = useId()
   const [form, setForm] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
@@ -41,8 +44,8 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
         currentPage: clampPage(positiveInt(form.currentPage) ?? 0, pages),
         cover: form.cover,
       })
-    } catch {
-      setError('No queda espacio para guardar la portada. Quítala o prueba con otra imagen.')
+    } catch (failure) {
+      setError(saveErrorMessage(failure))
     }
   }
 
@@ -83,20 +86,23 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
           <span>Páginas</span>
           <input type="number" inputMode="numeric" min={1} value={form.pages} onChange={(event) => update({ pages: event.target.value })} />
         </label>
-        <label className="field">
-          <span>Página actual</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={positiveInt(form.pages) ?? undefined}
-            placeholder="0"
-            className="field-input--value"
-            value={form.currentPage}
-            onChange={(event) => update({ currentPage: event.target.value })}
-          />
-        </label>
+        {showProgress && (
+          <label className="field">
+            <span>Página actual</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={positiveInt(form.pages) ?? undefined}
+              placeholder="0"
+              className="field-input--value"
+              value={form.currentPage}
+              onChange={(event) => update({ currentPage: event.target.value })}
+            />
+          </label>
+        )}
       </div>
+      {children}
       {error && (
         <p className="status" role="alert">
           {error}

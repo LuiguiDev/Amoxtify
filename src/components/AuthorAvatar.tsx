@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { useAuthorPhoto } from '../hooks/useAuthorPhoto'
 import type { CoverSize } from '../lib/covers'
-
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter(Boolean)
-  return words.length > 1 ? `${words[0][0]}${words[words.length - 1][0]}` : (words[0]?.[0] ?? '?')
-}
+import { initials } from '../lib/format'
 
 interface Props {
   name: string

@@ -3,11 +3,13 @@ import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { detailsFormFromDraft } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
+import { FinishDateFields } from '../components/FinishDateFields'
 import { SearchField } from '../components/SearchField'
+import { StarRating } from '../components/StarRating'
 import { useApp } from '../hooks/useApp'
-import { countLabel, formatNumber } from '../lib/format'
+import { countLabel } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
-import { createBook, isSameBook, newBookId } from '../lib/library'
+import { asFinished, createBook, isSameBook, newBookId, type YearMonth } from '../lib/library'
 import { MIN_QUERY_LENGTH, searchBooks } from '../lib/openLibrary'
 import type { BookCandidate, BookDraft } from '../lib/types'
 
@@ -28,29 +30,56 @@ function searchStatus(query: string, search: Search | null): string | null {
 }
 
 export function AddBookDetailsScreen() {
-  const { authors, startReading, setToast } = useApp()
+  const { authors, addBook, setToast } = useApp()
   const { state } = useLocation()
   const navigate = useNavigate()
   const [initialValue] = useState(() => detailsFormFromDraft({ ...(state?.draft ?? EMPTY_BOOK), id: newBookId() }))
+  const [finished, setFinished] = useState(Boolean(state?.finished))
+  const [finish, setFinish] = useState<YearMonth>(() => ({ year: new Date().getFullYear(), month: null }))
+  const [rating, setRating] = useState(0)
 
   return (
-    <BookDetailsForm
-      initialValue={initialValue}
-      authors={authors}
-      cancelLabel="Atrás"
-      submitLabel="Añadir"
-      onCancel={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
-      onSubmit={({ draft, currentPage, cover }) => {
-        const book = createBook(draft)
-        setToast({ message: `Añadiste «${book.shortTitle}»`, undo: startReading(book, currentPage, cover) })
-        navigate('/lecturas', { replace: true })
-      }}
-    />
+    <>
+      <div className="segmented" role="group" aria-label="Estado de lectura">
+        <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
+          Leyendo
+        </button>
+        <button type="button" aria-pressed={finished} onClick={() => setFinished(true)}>
+          Ya lo leí
+        </button>
+      </div>
+
+      <BookDetailsForm
+        initialValue={initialValue}
+        authors={authors}
+        cancelLabel="Atrás"
+        submitLabel="Añadir"
+        showProgress={!finished}
+        onCancel={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
+        onSubmit={({ draft, currentPage, cover }) => {
+          const started = createBook(draft)
+          const book = finished ? asFinished(started, finish, rating || null) : started
+          setToast({ message: `Añadiste «${book.shortTitle}»`, undo: addBook(book, finished ? 0 : currentPage, cover) })
+          navigate(finished ? '/lecturas/leidos' : '/lecturas', { replace: true })
+        }}
+      >
+        {finished && (
+          <>
+            <div className="field">
+              <span id="add-rating">Calificación (opcional)</span>
+              <StarRating value={rating} labelledBy="add-rating" onChange={setRating} />
+            </div>
+            <FinishDateFields value={finish} onChange={setFinish} />
+          </>
+        )}
+      </BookDetailsForm>
+    </>
   )
 }
 
 export function AddBookScreen() {
   const app = useApp()
+  const { state } = useLocation()
   const details = useOutlet(app)
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -83,13 +112,13 @@ export function AddBookScreen() {
     }
   }, [searchable, trimmed])
 
-  const select = (draft: Omit<BookDraft, 'id'>) => navigate('detalles', { state: { draft } })
+  const select = (draft: Omit<BookDraft, 'id'>) => navigate('detalles', { state: { draft, finished: state?.finished } })
 
   return (
     <main className="screen">
       <header className="screen-header">
         <p className="eyebrow">Añadir lectura</p>
-        <h1 className="display gt gt--light">{searching ? '¿Qué estás leyendo?' : 'Detalles del libro'}</h1>
+        <h1 className="display gt gt--light">{searching ? '¿Qué libro quieres añadir?' : 'Detalles del libro'}</h1>
         {searching && <p className="subtitle">Busca por título, autor o ISBN en Open Library.</p>}
       </header>
 
@@ -107,6 +136,7 @@ export function AddBookScreen() {
             <ul className="results" aria-busy={pending}>
               {results.map((candidate) => {
                 const alreadyReading = app.reading.some((book) => isSameBook(book, candidate))
+                const alreadyRead = app.read.some((book) => isSameBook(book, candidate))
                 return (
                   <li key={candidate.key}>
                     <button type="button" className="result" disabled={alreadyReading} onClick={() => select(candidate)}>
@@ -117,7 +147,13 @@ export function AddBookScreen() {
                         <span className="result-title clamp">{candidate.title}</span>
                         <span className="result-meta">{[candidate.author, candidate.year].filter(Boolean).join(' · ')}</span>
                         <span className="result-meta">
-                          {alreadyReading ? 'Ya lo estás leyendo' : candidate.pages ? `${formatNumber(candidate.pages)} páginas` : 'Páginas sin registrar'}
+                          {alreadyReading
+                            ? 'Ya lo estás leyendo'
+                            : alreadyRead
+                              ? 'Ya está en «Leídos»'
+                              : candidate.pages
+                                ? countLabel(candidate.pages, 'página', 'páginas')
+                                : 'Páginas sin registrar'}
                         </span>
                       </span>
                     </button>

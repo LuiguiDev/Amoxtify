@@ -49,8 +49,8 @@ describe('matchesQuery', () => {
 
 describe('toHandle', () => {
   it('writes exactly one @ and no spaces', () => {
-    expect(toHandle('luigui._')).toBe('@luigui._')
-    expect(toHandle(' @@luigui ._ ')).toBe('@luigui._')
+    expect(toHandle('ana._')).toBe('@ana._')
+    expect(toHandle(' @@ana ._ ')).toBe('@ana._')
   })
 
   it('can be left empty', () => {

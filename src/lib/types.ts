@@ -50,6 +50,12 @@ export interface BookOverride {
   pages?: number | null
 }
 
+export interface EditionChanges {
+  patch: BookOverride
+  currentPage: number
+  cover: string | null
+}
+
 export type Overrides = Record<string, BookOverride>
 
 export type Covers = Record<string, string>

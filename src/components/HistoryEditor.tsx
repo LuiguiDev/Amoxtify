@@ -5,7 +5,7 @@ import type { LibraryBook, ProgressEntry } from '../lib/types'
 
 interface Props {
   book: Pick<LibraryBook, 'history' | 'pages'>
-  onChange: (history: ProgressEntry[]) => void
+  onChange: (history: ProgressEntry[]) => boolean
   onDone: () => void
 }
 
@@ -18,8 +18,7 @@ export function HistoryEditor({ book: { history, pages }, onChange, onDone }: Pr
 
   const add = (event: FormEvent) => {
     event.preventDefault()
-    onChange(withEntry(history, { date, page: clampPage(Number(page), pages) }))
-    setPage('')
+    if (onChange(withEntry(history, { date, page: clampPage(Number(page), pages) }))) setPage('')
   }
 
   return (

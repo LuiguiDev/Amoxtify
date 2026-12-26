@@ -1,20 +1,20 @@
 import { detailsFormFromBook, type BookDetailsSubmission } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
-import type { BookOverride, LibraryBook } from '../lib/types'
+import { useSaveError } from '../hooks/useSaveError'
+import type { BookOverride, EditionChanges, LibraryBook } from '../lib/types'
 
 interface Props {
   book: LibraryBook
   authors: string[]
   onBack: () => void
-  onSave: (patch: BookOverride) => void
-  onUpdateProgress: (page: number) => void
-  onChangeCover: (cover: string | null) => void
+  onSave: (changes: EditionChanges) => void
+  onRemove?: () => void
 }
 
-export function EditEditionScreen({ book, authors, onBack, onSave, onUpdateProgress, onChangeCover }: Props) {
-  const save = ({ draft, currentPage, cover }: BookDetailsSubmission) => {
-    if (cover !== book.cover) onChangeCover(cover)
+export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: Props) {
+  const { error, attempt } = useSaveError()
 
+  const save = ({ draft, currentPage, cover }: BookDetailsSubmission) => {
     const patch: BookOverride = {}
     if (draft.title !== book.title) patch.title = draft.title
     if (draft.author !== book.author) patch.author = draft.author
@@ -23,8 +23,7 @@ export function EditEditionScreen({ book, authors, onBack, onSave, onUpdateProgr
     if (draft.coverId !== book.coverId) patch.coverId = draft.coverId
     if (draft.pages !== book.pages) patch.pages = draft.pages
 
-    if (Object.keys(patch).length) onSave(patch)
-    if (currentPage !== book.currentPage) onUpdateProgress(currentPage)
+    onSave({ patch, currentPage, cover })
     onBack()
   }
 
@@ -39,9 +38,21 @@ export function EditEditionScreen({ book, authors, onBack, onSave, onUpdateProgr
         authors={authors}
         cancelLabel="Cancelar"
         submitLabel="Actualizar"
+        showProgress={book.shelf !== 'read'}
         onCancel={onBack}
         onSubmit={save}
       />
+
+      {onRemove && (
+        <button type="button" className="btn btn--danger" onClick={() => attempt(onRemove)}>
+          Eliminar libro
+        </button>
+      )}
+      {error && (
+        <p className="status" role="alert">
+          {error}
+        </p>
+      )}
     </>
   )
 }

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { CSV_BOOKS } from '../data'
 import { authorNames, findAuthor, isSameAuthor, transliterate, unifyAuthors } from './authors'
 
 describe('transliterate', () => {
@@ -47,8 +46,9 @@ describe('unifyAuthors', () => {
     expect(unifyAuthors([{ author: 'Лев Толстой' }])).toEqual([{ author: 'Lev Tolstoi' }])
   })
 
-  it('does not merge any author of the Goodreads export', () => {
-    expect(authorNames(unifyAuthors(CSV_BOOKS))).toEqual(authorNames(CSV_BOOKS))
+  it('does not merge different authors', () => {
+    const names = ['Albert Camus', 'Bram Stoker', 'Harvard Business Review', 'Henry James', 'Homero', 'Jane Austen', 'Matt Haig', 'Miguel de Cervantes', 'Miguel Ruiz', 'RBA', 'Sófocles', 'Stephen W. Hawking']
+    expect(authorNames(unifyAuthors(names.map((author) => ({ author }))))).toEqual(names)
   })
 })
 

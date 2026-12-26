@@ -68,6 +68,12 @@ function toBook(row: Row): Book {
   }
 }
 
+export function readGoodreadsLibrary(csv: string): { books: Book[]; toRead: number } {
+  const all = parseGoodreadsCsv(csv)
+  const books = all.filter((book) => book.shelf !== 'to-read')
+  return { books, toRead: all.length - books.length }
+}
+
 export function parseGoodreadsCsv(csv: string): Book[] {
   const { data } = Papa.parse<Row>(csv, { header: true, skipEmptyLines: true })
   return data.map(toBook).filter((book) => book.id && book.title)

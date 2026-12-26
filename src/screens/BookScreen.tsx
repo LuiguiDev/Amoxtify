@@ -15,28 +15,33 @@ export function BookScreen({ action }: { action: Action }) {
   const { state } = useLocation()
   const navigate = useNavigate()
   const [removing, setRemoving] = useState(false)
-  const { reading, read, readColors, authors, updateProgress, updateBook, setCover, removeBook, setToast } = useApp()
-  const book = (action === 'edicion' ? reading : read).find((item) => item.id === bookId)
-  const fallback = action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
+  const { shelf, read, readColors, authors, updateBook, saveEdition, setCover, removeBook, setToast } = useApp()
+  const book = (action === 'edicion' ? shelf : read).find((item) => item.id === bookId)
+  const editingRead = action === 'edicion' && book?.shelf === 'read'
+  const fallback = editingRead ? `/lecturas/${book.id}/editar` : action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
   const back = useBack(fallback)
   // Removing the book invalidates the route before the browser finishes going back.
   if (removing) return null
   if (!book) return <Navigate replace to={fallback} />
 
-  const changeCover = (cover: string | null) => setCover(book.id, cover)
+  const remove = () => {
+    const undo = removeBook(book.id)
+    setRemoving(true)
+    setToast({ message: `Eliminaste «${book.shortTitle}»`, undo })
+    back()
+  }
 
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
-      <BackLink label={action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
+      <BackLink label={editingRead ? 'Editar lectura' : action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
 
       {action === 'edicion' && (
         <EditEditionScreen
           book={book}
           authors={authors}
           onBack={back}
-          onSave={(patch) => updateBook(book.id, patch)}
-          onUpdateProgress={(page) => updateProgress(book.id, page)}
-          onChangeCover={changeCover}
+          onSave={(changes) => saveEdition(book.id, changes)}
+          onRemove={editingRead ? undefined : remove}
         />
       )}
       {action === 'editar' && (
@@ -44,15 +49,11 @@ export function BookScreen({ action }: { action: Action }) {
           book={book}
           colors={readColors.get(book.id)}
           onSave={(patch) => {
-            if (Object.keys(patch).length) updateBook(book.id, patch)
+            updateBook(book.id, patch)
             back()
           }}
-          onChangeCover={changeCover}
-          onRemove={() => {
-            setRemoving(true)
-            setToast({ message: `Eliminaste «${book.shortTitle}»`, undo: removeBook(book.id) })
-            back()
-          }}
+          onChangeCover={(cover) => setCover(book.id, cover)}
+          onRemove={remove}
         />
       )}
       {action === 'calificar' && (
