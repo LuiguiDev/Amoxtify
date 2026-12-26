@@ -913,10 +913,15 @@ select:focus-visible,
   align-items: center;
 }
 
+/* Dark panel: the selects and their labels are unreadable over the bright end of the background. */
 .review-dates {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(7, 12, 32, 0.72);
 }
 
 .date-fields {
@@ -947,7 +952,15 @@ select:focus-visible,
 }
 
 .date-fields > .date-fields-month {
-  flex-grow: 1.7;
+  flex-grow: 1.5;
+}
+
+.date-fields > .field:last-child {
+  flex-grow: 1.15;
+}
+
+.date-fields select {
+  padding-left: 12px;
 }
 
 .date-fields select:disabled {
@@ -956,7 +969,7 @@ select:focus-visible,
 
 .review-dates-hint {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text);
 }
 
 /* Same sheet of ruled paper as the opinion of the shared story. */

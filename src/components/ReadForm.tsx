@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useSaveError } from '../hooks/useSaveError'
 import type { CoverColors } from '../lib/covers'
@@ -24,6 +24,10 @@ interface Props {
   colors?: CoverColors
   /** Without a review the form is only the edition, with "Página actual". */
   review: boolean
+  /** Edition first, then the review as a second step ("Siguiente"), instead of tabs. */
+  steps?: boolean
+  /** Shown above the edition while `steps`. */
+  intro?: ReactNode
   submitLabel: string
   secondaryLabel: string
   secondaryDanger?: boolean
@@ -31,8 +35,8 @@ interface Props {
   onSubmit: (submission: BookDetailsSubmission, review: ReviewValue) => void
 }
 
-export function ReadForm({ initialEdition, initialReview, authors, colors, review, submitLabel, secondaryLabel, secondaryDanger, onSecondary, onSubmit }: Props) {
-  const [tab, setTab] = useState<Tab>(initialEdition.title.trim() ? 'resena' : 'edicion')
+export function ReadForm({ initialEdition, initialReview, authors, colors, review, steps = false, intro, submitLabel, secondaryLabel, secondaryDanger, onSecondary, onSubmit }: Props) {
+  const [tab, setTab] = useState<Tab>(!steps && initialEdition.title.trim() ? 'resena' : 'edicion')
   const { error, attempt } = useSaveError()
   const [formError, setFormError] = useState<string | null>(null)
   const [edition, setEdition] = useState(initialEdition)
@@ -50,6 +54,11 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
       form.reportValidity()
       return
     }
+    if (review && steps && tab === 'edicion') {
+      setTab('resena')
+      window.scrollTo(0, 0)
+      return
+    }
     const invalid = review ? reviewError(reviewValue, today) : null
     if (invalid) {
       setTab('resena')
@@ -61,7 +70,9 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
 
   return (
     <>
-      {review && (
+      {(!steps || shown === 'edicion') && intro}
+
+      {review && !steps && (
         <div className="tabs" role="tablist" aria-label="Datos de la lectura">
           {TABS.map((option) => (
             <button
@@ -82,7 +93,13 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
 
       <form className="add-form" noValidate onSubmit={save}>
         {review && (
-          <div id="read-panel-resena" className="add-form" role="tabpanel" aria-labelledby="read-tab-resena" hidden={shown !== 'resena'}>
+          <div
+            id="read-panel-resena"
+            className="add-form"
+            role={steps ? undefined : 'tabpanel'}
+            aria-labelledby={steps ? undefined : 'read-tab-resena'}
+            hidden={shown !== 'resena'}
+          >
             <div className="book-header">
               <BookCover book={{ ...edition, shortTitle: shortTitle(edition.title) }} colors={colors} size="card" photo />
               <header className="screen-header">
@@ -98,8 +115,8 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
         <div
           id="read-panel-edicion"
           className="add-form"
-          role={review ? 'tabpanel' : undefined}
-          aria-labelledby={review ? 'read-tab-edicion' : undefined}
+          role={review && !steps ? 'tabpanel' : undefined}
+          aria-labelledby={review && !steps ? 'read-tab-edicion' : undefined}
           hidden={shown !== 'edicion'}
         >
           <BookDetailsFields
@@ -123,13 +140,14 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
             className={secondaryDanger ? 'btn btn--danger' : 'btn btn--ghost'}
             onClick={() => {
               setFormError(null)
-              attempt(onSecondary)
+              if (steps && shown === 'resena') setTab('edicion')
+              else attempt(onSecondary)
             }}
           >
             {secondaryLabel}
           </button>
           <button type="submit" className="btn btn--solid" disabled={!review && !edition.title.trim()}>
-            {submitLabel}
+            {review && steps && shown === 'edicion' ? 'Siguiente' : submitLabel}
           </button>
         </div>
       </form>

@@ -38,17 +38,19 @@ export function AddBookDetailsScreen() {
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="Estado de lectura">
-        <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
-          Leyendo
-        </button>
-        <button type="button" aria-pressed={finished} onClick={() => setFinished(true)}>
-          Ya lo leí
-        </button>
-      </div>
-
       <ReadForm
         review={finished}
+        steps
+        intro={
+          <div className="segmented" role="group" aria-label="Estado de lectura">
+            <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
+              Leyendo
+            </button>
+            <button type="button" aria-pressed={finished} onClick={() => setFinished(true)}>
+              Ya lo leí
+            </button>
+          </div>
+        }
         initialEdition={initialEdition}
         initialReview={initialReview}
         authors={authors}
