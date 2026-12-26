@@ -1,5 +1,5 @@
 import { shortTitle } from './goodreads'
-import type { Book, BookDraft, Covers, LibraryBook, Overrides, ProgressEntry, ProgressLog } from './types'
+import type { Book, BookDraft, BookOverride, Covers, LibraryBook, Overrides, ProgressEntry, ProgressLog } from './types'
 
 export function clampPage(page: number, pages: number | null): number {
   return Math.min(Math.max(0, Math.round(page)), pages ?? Number.POSITIVE_INFINITY)
@@ -41,6 +41,7 @@ export function applyOverrides(
       pages,
       shelf,
       dateRead: override.dateRead ?? book.dateRead,
+      dateStarted: startedOn(book, override),
       rating,
       currentPage,
       history,
@@ -50,18 +51,45 @@ export function applyOverrides(
   })
 }
 
+// A book that entered the library already read has no known start: its "Date Added" is when it was catalogued.
+function startedOn(book: Book, override: BookOverride): string | null | undefined {
+  if (override.dateStarted !== undefined) return override.dateStarted
+  if (book.dateStarted !== undefined) return book.dateStarted
+  return book.shelf === 'read' ? null : undefined
+}
+
 export function withEntry(history: ProgressEntry[], entry: ProgressEntry): ProgressEntry[] {
   return [...history.filter((saved) => saved.date !== entry.date), entry].sort(byDate)
 }
 
-export interface YearMonth {
-  year: number
+export interface PartialDate {
+  year: number | null
   month: number | null
+  day: number | null
 }
 
-export const toYearMonth = (date: string): YearMonth => ({ year: Number(date.slice(0, 4)), month: date.length >= 7 ? Number(date.slice(5, 7)) : null })
+export const NO_DATE: PartialDate = { year: null, month: null, day: null }
 
-export const fromYearMonth = ({ year, month }: YearMonth) => (month ? `${year}-${String(month).padStart(2, '0')}` : String(year))
+export function toPartialDate(date: string | null): PartialDate {
+  if (!date) return NO_DATE
+  return {
+    year: Number(date.slice(0, 4)),
+    month: date.length >= 7 ? Number(date.slice(5, 7)) : null,
+    day: date.length >= 10 ? Number(date.slice(8, 10)) : null,
+  }
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export function fromPartialDate({ year, month, day }: PartialDate): string | null {
+  if (!year) return null
+  if (!month) return String(year)
+  return day ? `${year}-${pad(month)}-${pad(day)}` : `${year}-${pad(month)}`
+}
+
+export const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate()
+
+export const endOf = (date: string) => (date.length === 4 ? `${date}-12-31` : date.length === 7 ? `${date}-31` : date)
 
 export function currentlyReading(books: LibraryBook[]): LibraryBook[] {
   const position = (book: LibraryBook) => book.shelfPosition ?? Number.MAX_SAFE_INTEGER
@@ -88,7 +116,6 @@ export function progressPercent(book: Pick<LibraryBook, 'currentPage' | 'pages'>
 }
 
 export function todayIso(date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
@@ -115,7 +142,13 @@ export function createBook(draft: BookDraft, dateAdded = todayIso()): Book {
   }
 }
 
-export const asFinished = (book: Book, finish: YearMonth, rating: number | null): Book => ({ ...book, shelf: 'read', dateRead: fromYearMonth(finish), rating })
+export const asFinished = (book: Book, dateRead: string, rating: number | null, dateStarted: string | null = null): Book => ({
+  ...book,
+  shelf: 'read',
+  dateRead,
+  dateStarted,
+  rating,
+})
 
 type Identity = Pick<Book, 'title' | 'author' | 'isbn' | 'isbn13'>
 
@@ -138,10 +171,12 @@ const DAY_MS = 86_400_000
 
 const isFullDate = (date: string | null | undefined): date is string => date?.length === 10
 
-export function readingSpan(book: Pick<LibraryBook, 'history' | 'dateAdded' | 'dateRead'>, today = todayIso()): ReadingSpan {
+export function readingSpan(book: Pick<LibraryBook, 'history' | 'dateAdded' | 'dateRead' | 'dateStarted'>, today = todayIso()): ReadingSpan {
   const end = book.dateRead ?? today
-  const first = book.history[0]?.date ?? book.dateAdded
-  const start = isFullDate(first) && isFullDate(end) && first <= end ? first : null
-  const days = start ? Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS)) : null
+  const given = book.dateStarted !== undefined
+  const first = given ? book.dateStarted : (book.history[0]?.date ?? book.dateAdded)
+  const precise = isFullDate(first) && isFullDate(end)
+  const start = first && first <= endOf(end) && (given || precise) ? first : null
+  const days = start && precise ? Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS)) : null
   return { start, end, days }
 }

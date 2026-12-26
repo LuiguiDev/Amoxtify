@@ -67,7 +67,7 @@ export function FinishStory({ book, ref }: Props) {
                 <p className="finish-story-date-value">{storyDate(start)}</p>
               </div>
               <div className="finish-story-span">
-                <p className="finish-story-days">{countLabel(days ?? 1, 'día', 'días')}</p>
+                {days && <p className="finish-story-days">{countLabel(days, 'día', 'días')}</p>}
                 <div className="finish-story-line" />
               </div>
             </>

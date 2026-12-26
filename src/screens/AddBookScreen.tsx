@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { detailsFormFromDraft } from '../components/bookDetails'
-import { BookDetailsForm } from '../components/BookDetailsForm'
-import { FinishDateFields } from '../components/FinishDateFields'
+import { ReadForm } from '../components/ReadForm'
+import { reviewDates, type ReviewValue } from '../components/review'
 import { SearchField } from '../components/SearchField'
 import { useApp } from '../hooks/useApp'
 import { countLabel } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
-import { asFinished, createBook, isSameBook, newBookId, type YearMonth } from '../lib/library'
+import { asFinished, createBook, isSameBook, newBookId, NO_DATE, todayIso } from '../lib/library'
 import { MIN_QUERY_LENGTH, searchBooks } from '../lib/openLibrary'
 import type { BookCandidate, BookDraft } from '../lib/types'
 
@@ -32,39 +32,47 @@ export function AddBookDetailsScreen() {
   const { authors, addBook, setToast } = useApp()
   const { state } = useLocation()
   const navigate = useNavigate()
-  const [initialValue] = useState(() => detailsFormFromDraft({ ...(state?.draft ?? EMPTY_BOOK), id: newBookId() }))
+  const [initialEdition] = useState(() => detailsFormFromDraft({ ...(state?.draft ?? EMPTY_BOOK), id: newBookId() }))
+  const [initialReview] = useState<ReviewValue>(() => ({ rating: 0, start: NO_DATE, finish: { year: new Date().getFullYear(), month: null, day: null }, opinion: '' }))
   const [finished, setFinished] = useState(Boolean(state?.finished))
-  const [finish, setFinish] = useState<YearMonth>(() => ({ year: new Date().getFullYear(), month: null }))
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="Estado de lectura">
-        <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
-          Leyendo
-        </button>
-        <button type="button" aria-pressed={finished} onClick={() => setFinished(true)}>
-          Ya lo leí
-        </button>
-      </div>
-
-      <BookDetailsForm
-        initialValue={initialValue}
+      <ReadForm
+        review={finished}
+        steps
+        intro={
+          <div className="segmented" role="group" aria-label="Estado de lectura">
+            <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
+              Leyendo
+            </button>
+            <button type="button" aria-pressed={finished} onClick={() => setFinished(true)}>
+              Ya lo leí
+            </button>
+          </div>
+        }
+        initialEdition={initialEdition}
+        initialReview={initialReview}
         authors={authors}
-        cancelLabel="Atrás"
         submitLabel="Añadir"
-        showProgress={!finished}
-        onCancel={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
-        onSubmit={({ draft, currentPage, cover }) => {
+        secondaryLabel="Atrás"
+        onSecondary={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
+        onSubmit={({ draft, currentPage, cover }, review) => {
           const started = createBook(draft)
-          const book = finished ? asFinished(started, finish, null) : started
-          setToast({ message: `Añadiste «${book.shortTitle}»`, undo: addBook(book, finished ? 0 : currentPage, cover) })
-          navigate(finished ? `/lecturas/${book.id}/compartir` : '/lecturas', { replace: true })
+          const { dateStarted, dateRead } = reviewDates(review, todayIso())
+          const book = finished ? asFinished(started, dateRead, review.rating || null, dateStarted) : started
+          const undo = finished ? addBook(book, 0, cover, review.opinion) : addBook(book, currentPage, cover)
+          setToast({ message: `Añadiste «${book.shortTitle}»`, undo })
+          const target = finished ? `/lecturas/${book.id}/compartir` : '/lecturas'
+          if (state?.step === 'resena') {
+            // The review step is its own history entry. Leave both steps before going on, so neither back nor
+            // forward from "Compartir" reopens this form: pushing from the previous screen drops them.
+            const behind = Number(window.history.state?.idx) >= 2
+            window.addEventListener('popstate', () => navigate(target, { replace: !behind }), { once: true })
+            navigate(behind ? -2 : -1)
+          } else navigate(target, { replace: true })
         }}
-      >
-        {finished && (
-          <FinishDateFields value={finish} onChange={setFinish} />
-        )}
-      </BookDetailsForm>
+      />
     </>
   )
 }
