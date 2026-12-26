@@ -3,10 +3,8 @@ import { FinishStory } from '../components/FinishStory'
 import { StarRating } from '../components/StarRating'
 import { StoryShare } from '../components/StoryShare'
 import { useSaveError } from '../hooks/useSaveError'
-import { normalize } from '../lib/library'
+import { normalize, OPINION_MAX_LENGTH } from '../lib/library'
 import type { BookOverride, LibraryBook } from '../lib/types'
-
-const OPINION_MAX_LENGTH = 120
 
 const TABS = [
   { id: 'calificacion', label: 'Calificación' },

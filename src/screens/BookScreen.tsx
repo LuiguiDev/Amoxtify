@@ -13,14 +13,14 @@ export function BookScreen({ action }: { action: Action }) {
   const { bookId } = useParams()
   const { state } = useLocation()
   const [removing, setRemoving] = useState(false)
-  const { shelf, read, readColors, authors, updateBook, saveEdition, setCover, removeBook, setToast } = useApp()
+  const { shelf, read, readColors, authors, updateBook, saveEdition, removeBook, setToast } = useApp()
   const book = (action === 'edicion' ? shelf : read).find((item) => item.id === bookId)
-  const editingRead = action === 'edicion' && book?.shelf === 'read'
-  const fallback = editingRead ? `/lecturas/${book.id}/editar` : action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
+  const fallback = action === 'edicion' ? '/lecturas' : '/lecturas/leidos'
   const back = useBack(fallback)
   // Removing the book invalidates the route before the browser finishes going back.
   if (removing) return null
   if (!book) return <Navigate replace to={fallback} />
+  if (action === 'edicion' && book.shelf === 'read') return <Navigate replace to={`/lecturas/${book.id}/editar`} />
 
   const remove = () => {
     const undo = removeBook(book.id)
@@ -31,7 +31,7 @@ export function BookScreen({ action }: { action: Action }) {
 
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
-      <BackLink label={editingRead ? 'Editar lectura' : action === 'edicion' ? 'Lecturas' : (state?.backLabel ?? 'Leídos')} onClick={back} />
+      <BackLink label={action === 'edicion' ? 'Lecturas' : (state?.backLabel ?? 'Leídos')} onClick={back} />
 
       {action === 'edicion' && (
         <EditEditionScreen
@@ -39,18 +39,18 @@ export function BookScreen({ action }: { action: Action }) {
           authors={authors}
           onBack={back}
           onSave={(changes) => saveEdition(book.id, changes)}
-          onRemove={editingRead ? undefined : remove}
+          onRemove={remove}
         />
       )}
       {action === 'editar' && (
         <EditReadScreen
           book={book}
+          authors={authors}
           colors={readColors.get(book.id)}
-          onSave={(patch) => {
-            updateBook(book.id, patch)
+          onSave={(changes) => {
+            saveEdition(book.id, changes)
             back()
           }}
-          onChangeCover={(cover) => setCover(book.id, cover)}
           onRemove={remove}
         />
       )}

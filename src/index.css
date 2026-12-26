@@ -1345,6 +1345,10 @@ select:focus-visible,
   gap: 18px;
 }
 
+.add-form[hidden] {
+  display: none;
+}
+
 .add-form-book {
   display: flex;
   align-items: flex-start;
