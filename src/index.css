@@ -537,11 +537,33 @@ select:focus-visible,
 
 .read-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
   border-radius: 20px;
   border: 1.5px solid var(--line);
+}
+
+.read-card--open {
+  border-color: rgba(232, 182, 76, 0.55);
+}
+
+.read-card-heading {
+  font: inherit;
+}
+
+.read-card-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .read-card-info {
@@ -571,26 +593,70 @@ select:focus-visible,
 }
 
 .read-card-rating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  font-size: 16px;
+  gap: 4px;
   font-weight: 700;
   color: var(--accent-2);
   font-variant-numeric: tabular-nums;
 }
 
 .read-card-star {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   fill: currentColor;
 }
 
-.read-card-edit {
-  width: 46px;
-  height: 46px;
-  color: inherit;
+.read-card-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: rotate 0.2s;
+}
+
+.read-card--open .read-card-chevron {
+  rotate: 180deg;
+}
+
+.read-card-opinion {
+  min-width: 0;
+  cursor: pointer;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.read-card-opinion-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.read-card-opinion-text {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.read-card-opinion-text--short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-card-actions[hidden] {
+  display: none;
+}
+
+.read-card-actions > .btn {
+  height: 44px;
+  font-size: 15px;
+}
+
+.read-card-actions > .btn--ghost {
+  color: var(--text-strong);
 }
 
 /* Welcome */
@@ -829,35 +895,6 @@ select:focus-visible,
   overflow-wrap: anywhere;
 }
 
-.finish-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-}
-
-.finish-header .cover {
-  margin: 18px 0;
-  width: clamp(110px, 20svh, 170px);
-  height: auto;
-  aspect-ratio: 2 / 3;
-  padding: 16px;
-  font-size: 18px;
-  text-align: left;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
-}
-
-.finish-header + .field {
-  align-items: center;
-  font-size: 15px;
-}
-
-.finish-actions > .btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 .book-screen--compartir {
   gap: 12px;
 }
@@ -872,8 +909,41 @@ select:focus-visible,
 }
 
 .share-editor .story-preview {
-  width: min(100%, clamp(184px, calc((100svh - 368px) * 9 / 16), 340px));
+  width: min(100%, clamp(184px, calc((100svh - 450px) * 9 / 16), 340px));
   justify-self: center;
+}
+
+.share-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-controls .tabs {
+  margin-top: -6px;
+}
+
+.share-controls .tab {
+  height: 42px;
+}
+
+.share-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 122px;
+}
+
+.share-rating {
+  align-items: center;
+  flex: 0;
+  font-size: 15px;
+}
+
+.share-hint {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .opinion-label {
@@ -901,7 +971,7 @@ select:focus-visible,
   }
 
   .share-editor .story-preview {
-    width: min(100%, max(184px, calc((100svh - 322px) * 9 / 16)));
+    width: min(100%, max(184px, calc((100svh - 400px) * 9 / 16)));
   }
 }
 

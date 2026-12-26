@@ -34,13 +34,12 @@ const storyDate = (date: string) => (date.length === 10 ? formatDate(date) : for
 
 interface Props {
   book: LibraryBook
-  opinion: string
   ref?: Ref<HTMLDivElement>
 }
 
-export function FinishStory({ book, opinion, ref }: Props) {
+export function FinishStory({ book, ref }: Props) {
   const { start, end, days } = readingSpan(book)
-  const review = opinion.trim()
+  const review = book.opinion.trim()
 
   return (
     <div ref={ref} className="story finish-story bg bg--calm">

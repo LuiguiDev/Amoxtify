@@ -179,7 +179,7 @@ export function ReadingScreen({ section }: { section: Section }) {
           onFinish={() => {
             setToast({ message: `Terminaste «${editing.shortTitle}»`, undo: finishBook(editing.id) })
             setEditingId(null)
-            navigate(`/lecturas/${editing.id}/calificar`, { state: { fromList: true } })
+            navigate(`/lecturas/${editing.id}/compartir`, { state: { fromList: true, backLabel: 'Lecturas' } })
           }}
           onChangeHistory={(history) => setHistory(editing.id, history)}
         />

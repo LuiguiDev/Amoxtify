@@ -1,19 +1,17 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useParams } from 'react-router'
 import { BackLink } from '../components/BackLink'
 import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
 import { EditEditionScreen } from './EditEditionScreen'
 import { EditReadScreen } from './EditReadScreen'
 import { FinishShareScreen } from './FinishShareScreen'
-import { RatingScreen } from './RatingScreen'
 
-type Action = 'edicion' | 'editar' | 'calificar' | 'compartir'
+type Action = 'edicion' | 'editar' | 'compartir'
 
 export function BookScreen({ action }: { action: Action }) {
   const { bookId } = useParams()
   const { state } = useLocation()
-  const navigate = useNavigate()
   const [removing, setRemoving] = useState(false)
   const { shelf, read, readColors, authors, updateBook, saveEdition, setCover, removeBook, setToast } = useApp()
   const book = (action === 'edicion' ? shelf : read).find((item) => item.id === bookId)
@@ -33,7 +31,7 @@ export function BookScreen({ action }: { action: Action }) {
 
   return (
     <main key={book.id} className={`screen book-screen book-screen--${action}`}>
-      <BackLink label={editingRead ? 'Editar lectura' : action === 'editar' ? 'Leídos' : 'Lecturas'} onClick={back} />
+      <BackLink label={editingRead ? 'Editar lectura' : action === 'edicion' ? 'Lecturas' : (state?.backLabel ?? 'Leídos')} onClick={back} />
 
       {action === 'edicion' && (
         <EditEditionScreen
@@ -56,16 +54,7 @@ export function BookScreen({ action }: { action: Action }) {
           onRemove={remove}
         />
       )}
-      {action === 'calificar' && (
-        <RatingScreen
-          book={book}
-          onDone={(value) => {
-            if (value !== null) updateBook(book.id, { rating: value })
-            navigate(`/lecturas/${book.id}/compartir`, { replace: true, state })
-          }}
-        />
-      )}
-      {action === 'compartir' && <FinishShareScreen book={book} onChangeOpinion={(opinion) => updateBook(book.id, { opinion })} />}
+      {action === 'compartir' && <FinishShareScreen book={book} onChange={(patch) => updateBook(book.id, patch)} />}
     </main>
   )
 }

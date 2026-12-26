@@ -103,6 +103,7 @@ export function useLibrary() {
       return () =>
         commit({
           addedBooks: latest.current.addedBooks.filter((added) => added.id !== book.id),
+          overrides: withRecord(latest.current.overrides, book.id, undefined),
           covers: withRecord(latest.current.covers, book.id, undefined),
           history: withRecord(latest.current.history, book.id, undefined),
         })

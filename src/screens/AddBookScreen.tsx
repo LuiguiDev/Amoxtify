@@ -5,7 +5,6 @@ import { detailsFormFromDraft } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
 import { FinishDateFields } from '../components/FinishDateFields'
 import { SearchField } from '../components/SearchField'
-import { StarRating } from '../components/StarRating'
 import { useApp } from '../hooks/useApp'
 import { countLabel } from '../lib/format'
 import { shortTitle } from '../lib/goodreads'
@@ -36,7 +35,6 @@ export function AddBookDetailsScreen() {
   const [initialValue] = useState(() => detailsFormFromDraft({ ...(state?.draft ?? EMPTY_BOOK), id: newBookId() }))
   const [finished, setFinished] = useState(Boolean(state?.finished))
   const [finish, setFinish] = useState<YearMonth>(() => ({ year: new Date().getFullYear(), month: null }))
-  const [rating, setRating] = useState(0)
 
   return (
     <>
@@ -58,19 +56,13 @@ export function AddBookDetailsScreen() {
         onCancel={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
         onSubmit={({ draft, currentPage, cover }) => {
           const started = createBook(draft)
-          const book = finished ? asFinished(started, finish, rating || null) : started
+          const book = finished ? asFinished(started, finish, null) : started
           setToast({ message: `Añadiste «${book.shortTitle}»`, undo: addBook(book, finished ? 0 : currentPage, cover) })
-          navigate(finished ? '/lecturas/leidos' : '/lecturas', { replace: true })
+          navigate(finished ? `/lecturas/${book.id}/compartir` : '/lecturas', { replace: true })
         }}
       >
         {finished && (
-          <>
-            <div className="field">
-              <span id="add-rating">Calificación (opcional)</span>
-              <StarRating value={rating} labelledBy="add-rating" onChange={setRating} />
-            </div>
-            <FinishDateFields value={finish} onChange={setFinish} />
-          </>
+          <FinishDateFields value={finish} onChange={setFinish} />
         )}
       </BookDetailsForm>
     </>
