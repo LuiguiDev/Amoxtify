@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { useSaveError } from '../hooks/useSaveError'
 import type { CoverColors } from '../lib/covers'
 import { shortTitle } from '../lib/goodreads'
@@ -41,7 +42,11 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
   const [formError, setFormError] = useState<string | null>(null)
   const [edition, setEdition] = useState(initialEdition)
   const [reviewValue, setReviewValue] = useState(initialReview)
-  const shown = review ? tab : 'edicion'
+  // The review step is a history entry, so the browser's back returns to the edition without losing the draft.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const step: Tab = location.state?.step === 'resena' && edition.title.trim() ? 'resena' : 'edicion'
+  const shown = review ? (steps ? step : tab) : 'edicion'
   const today = todayIso()
   const { days } = readingSpan({ history: [], dateAdded: null, ...reviewDates(reviewValue, today) })
 
@@ -54,8 +59,8 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
       form.reportValidity()
       return
     }
-    if (review && steps && tab === 'edicion') {
-      setTab('resena')
+    if (review && steps && shown === 'edicion') {
+      navigate({ pathname: location.pathname, search: location.search }, { state: { ...location.state, step: 'resena' } })
       window.scrollTo(0, 0)
       return
     }
@@ -140,7 +145,7 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
             className={secondaryDanger ? 'btn btn--danger' : 'btn btn--ghost'}
             onClick={() => {
               setFormError(null)
-              if (steps && shown === 'resena') setTab('edicion')
+              if (steps && shown === 'resena') navigate(-1)
               else attempt(onSecondary)
             }}
           >
