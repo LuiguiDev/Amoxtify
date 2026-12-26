@@ -11,35 +11,33 @@
         height: 630px;
         overflow: hidden;
       }
+      /* Content stays inside the centered 630×630 square: WhatsApp crops the image to it. */
       .og {
         position: relative;
         width: 1200px;
         height: 630px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        gap: 28px;
-        padding: 0 96px;
-      }
-      .og-brand {
-        display: flex;
         align-items: center;
-        gap: 36px;
+        justify-content: center;
+        gap: 20px;
+        padding-bottom: 60px;
+        text-align: center;
       }
       .og-logo {
-        width: 150px;
-        height: 150px;
+        width: 140px;
+        height: 140px;
       }
       .og-name {
         font-family: var(--serif);
         font-weight: 700;
-        font-size: 152px;
+        font-size: 100px;
         line-height: 1;
-        letter-spacing: -2px;
+        letter-spacing: -1px;
       }
       .og-tagline {
-        max-width: 860px;
-        font-size: 38px;
+        max-width: 560px;
+        font-size: 28px;
         font-weight: 500;
         line-height: 1.3;
         color: var(--muted);
@@ -51,12 +49,10 @@
     </style>
   </head>
   <body>
-    <div class="og bg">
-      <div class="og-brand">
-        <img class="og-logo" src="../public/icons/logo.png" alt="" />
-        <p class="og-name gt gt--light">Amoxtlify</p>
-      </div>
-      <p class="og-tagline">Registra tus lecturas, sigue tu progreso y <strong>comparte tus libros</strong> en historias.</p>
+    <div class="og bg bg--calm">
+      <img class="og-logo" src="../public/icons/logo.png" alt="" />
+      <p class="og-name gt gt--light">Amoxtlify</p>
+      <p class="og-tagline">Registra tus lecturas, sigue tu progreso<br />y <strong>comparte tus libros</strong> en historias.</p>
     </div>
   </body>
 </html>
