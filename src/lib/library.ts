@@ -5,6 +5,8 @@ export function clampPage(page: number, pages: number | null): number {
   return Math.min(Math.max(0, Math.round(page)), pages ?? Number.POSITIVE_INFINITY)
 }
 
+export const OPINION_MAX_LENGTH = 120
+
 export const byDate = (a: ProgressEntry, b: ProgressEntry) => a.date.localeCompare(b.date)
 
 export function applyOverrides(
