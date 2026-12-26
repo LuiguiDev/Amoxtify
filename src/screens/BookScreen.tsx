@@ -27,7 +27,9 @@ export function BookScreen({ action }: { action: Action }) {
     const undo = removeBook(book.id)
     setRemoving(true)
     setToast({ message: `Eliminaste «${book.shortTitle}»`, undo })
-    back()
+    // Going back from "Editar reseña" would land on the share screen of the removed book.
+    if (action === 'editar' && state?.fromShare) navigate(fallback, { replace: true })
+    else back()
   }
 
   return (

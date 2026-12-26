@@ -15,7 +15,7 @@ export function FinishShareScreen({ book }: { book: LibraryBook }) {
         fileName={`termine-${normalize(book.shortTitle).replaceAll(' ', '-') || 'libro'}.png`}
         title={`Terminé de leer «${book.shortTitle}»`}
         controls={
-          <Link className="btn btn--ghost" to={`/lecturas/${book.id}/editar`} state={{ fromList: true, backLabel: 'Compartir' }}>
+          <Link className="btn btn--ghost" to={`/lecturas/${book.id}/editar`} state={{ fromList: true, backLabel: 'Compartir', fromShare: true }}>
             Editar reseña
           </Link>
         }
