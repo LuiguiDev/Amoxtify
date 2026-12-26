@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { BookCover } from '../components/BookCover'
 import { detailsFormFromBook, editionPatch, submissionFromForm } from '../components/bookDetails'
 import { BookDetailsFields } from '../components/BookDetailsFields'
@@ -35,9 +36,15 @@ export function EditReadScreen({ book, authors, colors, onSave, onRemove }: Prop
   const [opinion, setOpinion] = useState(book.opinion)
   const [edition, setEdition] = useState(() => detailsFormFromBook(book))
 
-  const save = (event: FormEvent) => {
+  const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!edition.title.trim()) return setTab('edicion')
+    setCoverError(null)
+    const form = event.currentTarget
+    if (!edition.title.trim() || !form.checkValidity()) {
+      flushSync(() => setTab('edicion'))
+      form.reportValidity()
+      return
+    }
     const { draft, currentPage, cover } = submissionFromForm(edition, authors)
     const dateChanged = finish.year !== finished.year || finish.month !== finished.month
     attempt(() =>
@@ -120,7 +127,10 @@ export function EditReadScreen({ book, authors, colors, onSave, onRemove }: Prop
         )}
 
         <div className="btn-row">
-          <button type="button" className="btn btn--danger" onClick={() => attempt(onRemove)}>
+          <button type="button" className="btn btn--danger" onClick={() => {
+              setCoverError(null)
+              attempt(onRemove)
+            }}>
             Eliminar
           </button>
           <button type="submit" className="btn btn--solid">
