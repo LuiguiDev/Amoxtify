@@ -624,19 +624,12 @@ select:focus-visible,
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.read-card-opinion-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .read-card-opinion-text {
-  margin-top: 4px;
   font-family: var(--serif);
   font-weight: 500;
   font-size: 16px;
   line-height: 1.4;
-  color: var(--text-strong);
+  color: #b9c2d6;
   overflow-wrap: anywhere;
 }
 
