@@ -2399,7 +2399,7 @@ select:focus-visible,
 /* Finish story (1080 × 1920) */
 
 .finish-story {
-  padding: 150px 80px 140px;
+  padding: 120px 80px 140px;
   align-items: center;
   gap: 40px;
   text-align: center;
@@ -2416,7 +2416,7 @@ select:focus-visible,
 }
 
 .finish-story-heading {
-  margin-bottom: 56px;
+  margin-bottom: 48px;
   font-family: var(--serif);
   font-weight: 700;
   font-size: 80px;
@@ -2469,7 +2469,7 @@ select:focus-visible,
   align-items: center;
   gap: 28px;
   width: 100%;
-  margin-top: 44px;
+  margin-top: 40px;
 }
 
 .finish-story-dates--end {
@@ -2519,7 +2519,7 @@ select:focus-visible,
 
 .finish-story-opinion {
   width: 100%;
-  margin-top: 52px;
+  margin-top: 44px;
   padding: 44px 52px 36px;
   border-radius: 32px;
   background: #fff;
@@ -2535,7 +2535,7 @@ select:focus-visible,
 }
 
 .finish-story-opinion-text {
-  --lines: 3;
+  --lines: 4;
   margin-top: 14px;
   font-family: var(--serif);
   font-weight: 500;

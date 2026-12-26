@@ -65,7 +65,7 @@ export function BookScreen({ action }: { action: Action }) {
           }}
         />
       )}
-      {action === 'compartir' && <FinishShareScreen book={book} />}
+      {action === 'compartir' && <FinishShareScreen book={book} onChangeOpinion={(opinion) => updateBook(book.id, { opinion })} />}
     </main>
   )
 }
