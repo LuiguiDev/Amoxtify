@@ -3,8 +3,10 @@ import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Link previews need absolute URLs: set SITE_URL (e.g. https://amoxtlify.example) when building for production.
-  const siteUrl = (loadEnv(mode, process.cwd(), '').SITE_URL ?? '').replace(/\/+$/, '')
+  // Link previews need absolute URLs: SITE_URL, else the Netlify site URL (production) or deploy URL (previews).
+  const env = loadEnv(mode, process.cwd(), '')
+  const netlifyUrl = env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL
+  const siteUrl = (env.SITE_URL || netlifyUrl || '').replace(/\/+$/, '')
 
   return {
     plugins: [
