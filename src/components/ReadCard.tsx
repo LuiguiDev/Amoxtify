@@ -46,7 +46,7 @@ export function ReadCard({ book, colors }: Props) {
       </h3>
 
       {book.opinion && (
-        <div className="read-card-opinion">
+        <div className="read-card-opinion" onClick={() => setOpen(!open)}>
           <p className="read-card-opinion-label">Mi opinión</p>
           <p className={open ? 'read-card-opinion-text' : 'read-card-opinion-text read-card-opinion-text--short'}>{book.opinion}</p>
         </div>
