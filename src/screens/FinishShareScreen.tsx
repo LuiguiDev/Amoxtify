@@ -6,8 +6,13 @@ import type { LibraryBook } from '../lib/types'
 
 const OPINION_MAX_LENGTH = 120
 
-export function FinishShareScreen({ book }: { book: LibraryBook }) {
-  const [opinion, setOpinion] = useState('')
+interface Props {
+  book: LibraryBook
+  onChangeOpinion: (opinion: string) => void
+}
+
+export function FinishShareScreen({ book, onChangeOpinion }: Props) {
+  const [opinion, setOpinion] = useState(book.opinion)
 
   return (
     <div className="share-editor">
@@ -25,11 +30,14 @@ export function FinishShareScreen({ book }: { book: LibraryBook }) {
               <span>{opinion.length}/{OPINION_MAX_LENGTH}</span>
             </span>
             <textarea
-              rows={3}
+              rows={4}
               maxLength={OPINION_MAX_LENGTH}
               placeholder="¿Qué te pareció?"
               value={opinion}
-              onChange={(event) => setOpinion(event.target.value)}
+              onChange={(event) => {
+                setOpinion(event.target.value)
+                onChangeOpinion(event.target.value)
+              }}
             />
           </label>
         }

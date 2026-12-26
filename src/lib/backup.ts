@@ -79,6 +79,7 @@ const overrideFields = {
   isbn13: isNullableString,
   coverId: isNullableNumber,
   pages: isNullableNumber,
+  opinion: isString,
 } satisfies Record<keyof BookOverride, (value: unknown) => boolean>
 
 function filterOverrides(overrides: Record<string, unknown>): Overrides {

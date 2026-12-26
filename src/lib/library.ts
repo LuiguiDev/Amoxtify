@@ -43,6 +43,7 @@ export function applyOverrides(
       currentPage,
       history,
       cover: covers[book.id] ?? null,
+      opinion: override.opinion ?? '',
     }
   })
 }

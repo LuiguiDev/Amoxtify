@@ -27,6 +27,7 @@ export interface LibraryBook extends Book {
   currentPage: number
   history: ProgressEntry[]
   cover: string | null
+  opinion: string
 }
 
 export type BookDraft = Pick<Book, 'id' | 'title' | 'author' | 'isbn' | 'isbn13' | 'coverId' | 'pages'>
@@ -48,6 +49,7 @@ export interface BookOverride {
   isbn13?: string | null
   coverId?: number | null
   pages?: number | null
+  opinion?: string
 }
 
 export interface EditionChanges {
