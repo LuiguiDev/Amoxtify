@@ -194,6 +194,17 @@ select:focus-visible,
   border-color: rgba(255, 255, 255, 0.4);
 }
 
+/* Dark fill: the outline buttons sit over the bright end of the background at the bottom of the edit screens. */
+.btn--muted,
+.btn--danger {
+  background: rgba(7, 12, 32, 0.72);
+}
+
+.btn--muted {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #c6cde0;
+}
+
 .btn--solid {
   background: var(--accent-2);
   color: var(--ink);

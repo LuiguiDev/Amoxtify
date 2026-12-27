@@ -31,12 +31,11 @@ interface Props {
   intro?: ReactNode
   submitLabel: string
   secondaryLabel: string
-  secondaryDanger?: boolean
   onSecondary: () => void
   onSubmit: (submission: BookDetailsSubmission, review: ReviewValue) => void
 }
 
-export function ReadForm({ initialEdition, initialReview, authors, colors, review, steps = false, intro, submitLabel, secondaryLabel, secondaryDanger, onSecondary, onSubmit }: Props) {
+export function ReadForm({ initialEdition, initialReview, authors, colors, review, steps = false, intro, submitLabel, secondaryLabel, onSecondary, onSubmit }: Props) {
   const [tab, setTab] = useState<Tab>(!steps && initialEdition.title.trim() ? 'resena' : 'edicion')
   const { error, attempt } = useSaveError()
   const [formError, setFormError] = useState<string | null>(null)
@@ -142,7 +141,7 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
         <div className="btn-row">
           <button
             type="button"
-            className={secondaryDanger ? 'btn btn--danger' : 'btn btn--ghost'}
+            className="btn btn--muted"
             onClick={() => {
               setFormError(null)
               if (steps && shown === 'resena') navigate(-1)
