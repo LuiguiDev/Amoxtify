@@ -99,6 +99,8 @@ export function EditProfileScreen() {
         error instanceof DOMException && error.name === 'QuotaExceededError'
           ? 'No queda espacio para restaurar el respaldo. Tus datos no cambiaron.'
           : 'No se pudo restaurar el respaldo.'
+      // Close the confirmation so the reason shows on the page instead of behind the modal.
+      setPendingBackup(null)
       setBackupStatus({ role: 'alert', message })
     }
   }
