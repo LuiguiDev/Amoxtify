@@ -20,20 +20,31 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 28px;
-        padding-bottom: 40px;
+        gap: 20px;
+        padding-bottom: 60px;
         text-align: center;
       }
       .og-logo {
-        width: 170px;
-        height: 170px;
+        width: 140px;
+        height: 140px;
       }
       .og-name {
         font-family: var(--serif);
         font-weight: 700;
-        font-size: 110px;
+        font-size: 100px;
         line-height: 1;
         letter-spacing: -1px;
+      }
+      .og-tagline {
+        max-width: 560px;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+      .og-tagline strong {
+        font-weight: 600;
+        color: var(--accent-2);
       }
     </style>
   </head>
@@ -41,6 +52,7 @@
     <div class="og bg bg--calm">
       <img class="og-logo" src="../public/icons/logo.png" alt="" />
       <p class="og-name gt gt--light">Amoxtlify</p>
+      <p class="og-tagline">Registra tus lecturas, sigue tu progreso<br />y <strong>comparte tus libros</strong> en historias.</p>
     </div>
   </body>
 </html>
