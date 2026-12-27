@@ -30,6 +30,7 @@ Run lint, typecheck, tests and build before finishing a change.
 
 ## Conventions
 
+- Follow the [brand manual](docs/manual-de-marca.md) for visual tokens, Spanish copy, and design handoff checks.
 - Styles live in `src/index.css`, using the design tokens (`--accent`, `--accent-2`, `--accent-3` pink, `.glass`, `.gt` grain text with `.gt--light/--gold/--blue/--pink`, `.bg`).
 - Books without a Goodreads "Date Read" use "Date Added" as the finish date for yearly stats.
 - Start of a reading (`dateStarted`, on the book or as an override; `YYYY`, `YYYY-MM` or `YYYY-MM-DD`): `null` means unknown, missing means "first progress entry or Date Added". A book that entered the library already read (added as "Ya lo leí" or imported) has no start unless the reader gives one: its "Date Added" is when it was catalogued, not when it was started. `readingSpan` counts days only between two full dates. Stats only need the finish year; a reading split over several years is clarified with dated entries in "Historial".
