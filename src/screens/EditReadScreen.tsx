@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { detailsFormFromBook, editionPatch } from '../components/bookDetails'
 import { ReadForm } from '../components/ReadForm'
+import { RemoveBookButton } from '../components/RemoveBookButton'
 import { reviewDates } from '../components/review'
 import type { CoverColors } from '../lib/covers'
 import { readingSpan, todayIso, toPartialDate } from '../lib/library'
@@ -14,10 +15,12 @@ interface Props {
   title?: string
   submitLabel?: string
   onSave: (changes: EditionChanges) => void
-  onRemove: () => void
+  onCancel: () => void
+  /** Without it there is no "Eliminar libro" (the screen was opened to write the review, not from "Leídos"). */
+  onRemove?: () => void
 }
 
-export function EditReadScreen({ book, authors, colors, title = 'Editar lectura', submitLabel = 'Guardar', onSave, onRemove }: Props) {
+export function EditReadScreen({ book, authors, colors, title = 'Editar lectura', submitLabel = 'Guardar', onSave, onCancel, onRemove }: Props) {
   const [today] = useState(todayIso)
   const finished = finishedOn(book) ?? today
   const { start } = readingSpan(book)
@@ -33,9 +36,8 @@ export function EditReadScreen({ book, authors, colors, title = 'Editar lectura'
         authors={authors}
         colors={colors}
         submitLabel={submitLabel}
-        secondaryLabel="Eliminar"
-        secondaryDanger
-        onSecondary={onRemove}
+        secondaryLabel="Cancelar"
+        onSecondary={onCancel}
         onSubmit={({ draft, currentPage, cover }, review) => {
           const { dateStarted, dateRead } = reviewDates(review, today)
           onSave({
@@ -51,6 +53,8 @@ export function EditReadScreen({ book, authors, colors, title = 'Editar lectura'
           })
         }}
       />
+
+      {onRemove && <RemoveBookButton title={book.shortTitle} onRemove={onRemove} />}
     </>
   )
 }

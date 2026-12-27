@@ -27,9 +27,7 @@ export function BookScreen({ action }: { action: Action }) {
     const undo = removeBook(book.id)
     setRemoving(true)
     setToast({ message: `Eliminaste «${book.shortTitle}»`, undo })
-    // Going back from "Editar reseña" would land on the share screen of the removed book.
-    if (action === 'editar' && state?.fromShare) navigate(fallback, { replace: true })
-    else back()
+    back()
   }
 
   return (
@@ -57,7 +55,8 @@ export function BookScreen({ action }: { action: Action }) {
             if (state?.thenShare) navigate(`/lecturas/${book.id}/compartir`, { replace: true, state: { fromList: state.fromList, backLabel: state.backLabel } })
             else back()
           }}
-          onRemove={remove}
+          onCancel={back}
+          onRemove={state?.fromShare || state?.thenShare ? undefined : remove}
         />
       )}
       {action === 'compartir' && <FinishShareScreen book={book} />}
