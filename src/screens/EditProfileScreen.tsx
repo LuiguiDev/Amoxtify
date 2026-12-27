@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { BackLink } from '../components/BackLink'
+import { Modal } from '../components/Modal'
 import { ProfilePhoto } from '../components/ProfilePhoto'
 import { useApp } from '../hooks/useApp'
 import { useBack } from '../hooks/useBack'
@@ -80,6 +81,11 @@ export function EditProfileScreen() {
     }
   }
 
+  const cancelRestore = () => {
+    setPendingBackup(null)
+    setBackupStatus(null)
+  }
+
   const confirmRestore = () => {
     if (!pendingBackup) return
     try {
@@ -93,6 +99,8 @@ export function EditProfileScreen() {
         error instanceof DOMException && error.name === 'QuotaExceededError'
           ? 'No queda espacio para restaurar el respaldo. Tus datos no cambiaron.'
           : 'No se pudo restaurar el respaldo.'
+      // Close the confirmation so the reason shows on the page instead of behind the modal.
+      setPendingBackup(null)
       setBackupStatus({ role: 'alert', message })
     }
   }
@@ -144,7 +152,7 @@ export function EditProfileScreen() {
         )}
 
         <div className="btn-row">
-          <button type="button" className="btn btn--ghost" onClick={back}>
+          <button type="button" className="btn btn--muted" onClick={back}>
             Cancelar
           </button>
           <button type="submit" className="btn btn--solid">
@@ -169,28 +177,26 @@ export function EditProfileScreen() {
         </div>
 
         {pendingBackup && (
-          <div className="section glass backup-confirm">
-            <h3 className="eyebrow">¿Restaurar respaldo?</h3>
-            <p className="subtitle">
-              Respaldo del <time dateTime={pendingBackup.exportedAt}>{backupDate.format(new Date(pendingBackup.exportedAt))}</time> con{' '}
-              {countLabel(bookCount(pendingBackup), 'libro', 'libros')}. Al restaurarlo, se reemplazarán todos tus datos actuales.
-            </p>
+          <Modal labelledBy="restore-title" onClose={cancelRestore}>
+            <header className="modal-header">
+              <p className="eyebrow">Restaurar respaldo</p>
+              <h2 id="restore-title" className="modal-title">
+                ¿Restaurar respaldo?
+              </h2>
+              <p className="modal-meta">
+                Respaldo del <time dateTime={pendingBackup.exportedAt}>{backupDate.format(new Date(pendingBackup.exportedAt))}</time> con{' '}
+                {countLabel(bookCount(pendingBackup), 'libro', 'libros')}. Al restaurarlo, se reemplazarán todos tus datos actuales.
+              </p>
+            </header>
             <div className="btn-row">
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setPendingBackup(null)
-                  setBackupStatus(null)
-                }}
-              >
+              <button type="button" className="btn btn--muted" onClick={cancelRestore}>
                 Cancelar
               </button>
-              <button type="button" className="btn btn--solid" onClick={confirmRestore}>
+              <button type="button" className="btn btn--danger" onClick={confirmRestore}>
                 Restaurar
               </button>
             </div>
-          </div>
+          </Modal>
         )}
 
         {backupStatus && (

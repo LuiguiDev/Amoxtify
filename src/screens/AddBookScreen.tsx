@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
+import { BackLink } from '../components/BackLink'
 import { BookCover } from '../components/BookCover'
 import { detailsFormFromDraft } from '../components/bookDetails'
 import { ReadForm } from '../components/ReadForm'
@@ -55,7 +56,7 @@ export function AddBookDetailsScreen() {
         initialReview={initialReview}
         authors={authors}
         submitLabel="Añadir"
-        secondaryLabel="Atrás"
+        secondaryLabel="Cancelar"
         onSecondary={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
         onSubmit={({ draft, currentPage, cover }, review) => {
           const started = createBook(draft)
@@ -116,6 +117,7 @@ export function AddBookScreen() {
 
   return (
     <main className="screen">
+      {details && <BackLink label={state?.step === 'resena' ? 'Edición' : 'Buscar'} onClick={() => (state?.draft || state?.step ? navigate(-1) : navigate('/agregar', { replace: true }))} />}
       <header className="screen-header">
         <p className="eyebrow">Añadir lectura</p>
         <h1 className="display gt gt--light">{searching ? '¿Qué libro quieres añadir?' : 'Detalles del libro'}</h1>

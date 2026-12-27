@@ -25,19 +25,18 @@ export function ReadCard({ book, colors }: Props) {
           <span className="read-card-info">
             <span className="read-card-title clamp">{book.shortTitle}</span>
             <span className="read-card-meta">{book.author}</span>
-            {(book.rating !== null || finished) && (
-              <span className="read-card-meta">
-                {book.rating !== null && (
-                  <span className="read-card-rating">
-                    <StarIcon className="read-card-star" />
-                    <span className="visually-hidden">Calificación:</span>
-                    {formatRating(book.rating)}
-                  </span>
-                )}
-                {book.rating !== null && finished && ' · '}
-                {finished && formatMonthYear(finished)}
-              </span>
-            )}
+            <span className="read-card-meta">
+              {book.rating === null ? (
+                'Sin calificar'
+              ) : (
+                <span className="read-card-rating">
+                  <StarIcon className="read-card-star" />
+                  <span className="visually-hidden">Calificación:</span>
+                  {formatRating(book.rating)}
+                </span>
+              )}
+              {finished && ` · ${formatMonthYear(finished)}`}
+            </span>
           </span>
           <svg className="read-card-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M6 9l6 6 6-6" />

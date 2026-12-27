@@ -44,7 +44,7 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
         </p>
       )}
       <div className="btn-row">
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>
+        <button type="button" className="btn btn--muted" onClick={onCancel}>
           {cancelLabel}
         </button>
         <button type="submit" className="btn btn--solid" disabled={!form.title.trim()}>
