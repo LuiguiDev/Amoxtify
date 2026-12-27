@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useSaveError } from '../hooks/useSaveError'
 import { Modal } from './Modal'
 
@@ -22,7 +22,7 @@ export function RemoveBookButton({ title, onRemove }: Props) {
         <Modal labelledBy="remove-title" onClose={() => setConfirming(false)}>
           <header className="modal-header">
             <p className="eyebrow">Eliminar libro</p>
-            <h2 id="remove-title" className="modal-title">
+            <h2 id="remove-title" className="modal-title clamp" style={{ '--lines': 3 } as CSSProperties}>
               ¿Eliminar «{title}»?
             </h2>
             <p className="modal-meta">Se quitará de tus lecturas y de tus estadísticas.</p>
