@@ -1742,11 +1742,6 @@ select:focus-visible,
 }
 
 .backup-section,
-.backup-confirm {
-  padding: 16px;
-  border-radius: 16px;
-}
-
 .section-header {
   display: flex;
   align-items: baseline;
@@ -1820,20 +1815,10 @@ select:focus-visible,
 }
 
 .favorites-screen {
-  min-height: 100svh;
   gap: 18px;
 }
 
-.favorites-screen .btn--ghost {
-  background: rgba(6, 10, 28, 0.58);
-}
-
-.favorites-results {
-  flex: 1 1 240px;
-}
-
 .favorites-results.results {
-  max-height: none;
   margin: 0;
   padding: 6px;
   border-radius: 24px;
@@ -2015,33 +2000,15 @@ select:focus-visible,
   font-size: 14px;
 }
 
-.story-actions {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 10px;
-}
-
-.story-actions .btn {
+.story-toggle {
   height: 44px;
-  gap: 8px;
-  padding: 0 8px;
   font-size: 14px;
 }
 
-.story-actions ~ .story-preview {
+.story-toggle ~ .story-preview {
   align-self: center;
-  max-width: max(230px, calc((100svh - var(--nav-space) - 76px) * 9 / 16));
+  max-width: max(230px, calc((100svh - var(--nav-space) - 148px) * 9 / 16));
   scroll-margin-bottom: var(--nav-space);
-}
-
-@media (max-width: 365px) {
-  .story-actions .btn {
-    padding: 0 4px;
-  }
-
-  .story-actions svg {
-    display: none;
-  }
 }
 
 .ranking {

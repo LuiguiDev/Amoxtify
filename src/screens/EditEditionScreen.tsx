@@ -27,7 +27,7 @@ export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: P
         initialValue={detailsFormFromBook(book)}
         authors={authors}
         cancelLabel="Cancelar"
-        submitLabel="Actualizar"
+        submitLabel="Guardar"
         showProgress={book.shelf !== 'read'}
         onCancel={onBack}
         onSubmit={save}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { BackLink } from '../components/BackLink'
 import { BookCover } from '../components/BookCover'
+import { PlusIcon } from '../components/PlusIcon'
 import { SearchField } from '../components/SearchField'
 import { StarIcon } from '../components/StarRating'
 import { useApp } from '../hooks/useApp'
@@ -68,7 +69,10 @@ export function FavoritesScreen() {
                   </span>
                 </button>
               ) : (
-                <span className="favorite-empty">{index + 1}</span>
+                <span className="favorite-empty">
+                  <span className="visually-hidden">Favorito {index + 1}, vacío</span>
+                  <PlusIcon />
+                </span>
               )}
             </li>
           )
@@ -117,7 +121,7 @@ export function FavoritesScreen() {
       )}
 
       <div className="btn-row">
-        <button type="button" className="btn btn--ghost" onClick={back}>
+        <button type="button" className="btn btn--muted" onClick={back}>
           Cancelar
         </button>
         <button type="button" className="btn btn--solid" onClick={save}>

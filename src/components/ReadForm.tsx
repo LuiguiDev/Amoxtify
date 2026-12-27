@@ -148,7 +148,7 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
               else attempt(onSecondary)
             }}
           >
-            {secondaryLabel}
+            {steps && shown === 'resena' ? 'Atrás' : secondaryLabel}
           </button>
           <button type="submit" className="btn btn--solid" disabled={!review && !edition.title.trim()}>
             {review && steps && shown === 'edicion' ? 'Siguiente' : submitLabel}

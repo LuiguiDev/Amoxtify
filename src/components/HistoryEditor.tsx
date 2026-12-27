@@ -67,11 +67,11 @@ export function HistoryEditor({ book: { history, pages }, onChange, onDone }: Pr
           </label>
         </div>
         <div className="btn-row">
-          <button type="button" className="btn btn--ghost" onClick={onDone}>
-            Volver
+          <button type="button" className="btn btn--muted" onClick={onDone}>
+            Atrás
           </button>
           <button type="submit" className="btn btn--solid">
-            Agregar
+            Añadir
           </button>
         </div>
       </form>

@@ -68,12 +68,6 @@ export function StoryShare({ fileName, title, controls, list, children }: Props)
   const showList = !!list && !preview
   const button = (
     <button type="button" className="btn btn--solid" disabled={working} onClick={exportStory}>
-      {list && (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
-          <path d={shareable ? 'M12 15V3m-5 5 5-5 5 5' : 'M12 3v12m-5-5 5 5 5-5'} />
-        </svg>
-      )}
       {working ? 'Generando…' : shareable ? 'Compartir historia' : 'Descargar imagen'}
     </button>
   )
@@ -81,12 +75,9 @@ export function StoryShare({ fileName, title, controls, list, children }: Props)
   return (
     <>
       {list && (
-        <div className="story-actions">
-          <button type="button" className="btn btn--ghost" onClick={() => setPreview(!preview)}>
-            {preview ? 'Ver lista' : 'Ver historia'}
-          </button>
-          {button}
-        </div>
+        <button type="button" className="btn btn--ghost story-toggle" onClick={() => setPreview(!preview)}>
+          {preview ? 'Ver lista' : 'Ver historia'}
+        </button>
       )}
       {showList && list}
       <div ref={previewRef} className="story-preview" hidden={showList} style={{ '--scale': scale } as CSSProperties}>
@@ -94,7 +85,7 @@ export function StoryShare({ fileName, title, controls, list, children }: Props)
       </div>
 
       {controls}
-      {!list && button}
+      {button}
 
       {status === 'error' && (
         <p className="status" role="alert">
