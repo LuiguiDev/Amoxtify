@@ -12,6 +12,8 @@ export interface Book {
   pages: number | null
   dateRead: string | null
   dateAdded: string | null
+  /** `null`: unknown. Missing: taken from the first progress entry or `dateAdded`. Day and month are optional. */
+  dateStarted?: string | null
   shelf: Shelf
   shelfPosition: number | null
 }
@@ -41,6 +43,7 @@ export interface BookOverride {
   currentPage?: number
   shelf?: Shelf
   dateRead?: string
+  dateStarted?: string | null
   rating?: number | null
   removed?: boolean
   title?: string

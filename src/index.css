@@ -905,56 +905,113 @@ select:focus-visible,
 }
 
 .share-editor .story-preview {
-  width: min(100%, clamp(184px, calc((100svh - 450px) * 9 / 16), 340px));
+  width: min(100%, clamp(184px, calc((100svh - 290px) * 9 / 16), 340px));
   justify-self: center;
 }
 
-.share-controls {
+.review-rating {
+  align-items: center;
+}
+
+/* Dark panel: the selects and their labels are unreadable over the bright end of the background. */
+.review-dates {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(7, 12, 32, 0.72);
 }
 
-.share-controls .tabs {
-  margin-top: -6px;
-}
-
-.share-controls .tab {
-  height: 42px;
-}
-
-.share-panel {
+.date-fields {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 122px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
 }
 
-.share-rating {
-  align-items: center;
-  flex: 0;
-  font-size: 15px;
-}
-
-.share-hint {
+.date-fields > legend {
+  width: 100%;
+  padding: 0;
   font-size: 14px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.opinion-label {
-  display: flex;
-  justify-content: space-between;
+  margin-bottom: 6px;
+  font-weight: 600;
   color: var(--text-strong);
 }
 
-.opinion-label > span {
-  color: var(--muted);
+.date-fields > .field {
+  flex: 1 1 0;
+}
+
+.date-fields > .field > span {
+  font-weight: 500;
+}
+
+.date-fields > .date-fields-month {
+  flex-grow: 1.5;
+}
+
+.date-fields > .field:last-child {
+  flex-grow: 1.15;
+}
+
+.date-fields select {
+  padding-left: 12px;
+}
+
+.date-fields select:disabled {
+  opacity: 0.45;
+}
+
+.review-dates-hint {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* Same sheet of ruled paper as the opinion of the shared story. */
+.review-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0e1a33;
+}
+
+.review-paper-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5a6785;
   font-variant-numeric: tabular-nums;
 }
 
-.share-editor .field > textarea {
-  background: rgba(6, 10, 28, 0.58);
+.review-paper > textarea {
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #d3d8e2 27px, #d3d8e2 28px) local;
+  color: inherit;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 28px;
+  resize: none;
+}
+
+.review-paper > textarea::placeholder {
+  color: #8a94ab;
+}
+
+.review-paper:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-2);
 }
 
 @media (max-width: 739px) and (max-height: 720px) {
@@ -967,7 +1024,7 @@ select:focus-visible,
   }
 
   .share-editor .story-preview {
-    width: min(100%, max(184px, calc((100svh - 400px) * 9 / 16)));
+    width: min(100%, max(184px, calc((100svh - 250px) * 9 / 16)));
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyOverrides, asFinished, createBook, currentlyReading, fromYearMonth, isSameBook, progressPercent, toYearMonth, withEntry } from './library'
+import { applyOverrides, asFinished, createBook, currentlyReading, fromPartialDate, isSameBook, progressPercent, toPartialDate, withEntry } from './library'
 import { bestRatedAuthors, finishedByYear, pagesRead, periodPhrase, periodRange, readingSummary, readingYears, yearlyTotals, type Period } from './stats'
 import { EMMA, ILIADA, QUIJOTE, TEST_BOOKS, TEST_HISTORY, WALDEN } from './testLibrary'
 import type { Book, BookOverride, LibraryBook, Overrides, ProgressEntry, ProgressLog } from './types'
@@ -125,11 +125,15 @@ describe('library', () => {
     expect(progressPercent(edited)).toBe(9)
   })
 
-  it('splits and joins finish dates with an optional month', () => {
-    expect(toYearMonth('2026-11-14')).toEqual({ year: 2026, month: 11 })
-    expect(toYearMonth('2026')).toEqual({ year: 2026, month: null })
-    expect(fromYearMonth({ year: 2026, month: 3 })).toBe('2026-03')
-    expect(fromYearMonth({ year: 2026, month: null })).toBe('2026')
+  it('splits and joins dates with an optional month and day', () => {
+    expect(toPartialDate('2026-11-14')).toEqual({ year: 2026, month: 11, day: 14 })
+    expect(toPartialDate('2026-11')).toEqual({ year: 2026, month: 11, day: null })
+    expect(toPartialDate('2026')).toEqual({ year: 2026, month: null, day: null })
+    expect(toPartialDate(null)).toEqual({ year: null, month: null, day: null })
+    expect(fromPartialDate({ year: 2026, month: 3, day: 7 })).toBe('2026-03-07')
+    expect(fromPartialDate({ year: 2026, month: 3, day: null })).toBe('2026-03')
+    expect(fromPartialDate({ year: 2026, month: null, day: 7 })).toBe('2026')
+    expect(fromPartialDate({ year: null, month: 3, day: 7 })).toBeNull()
   })
 
   it('recognizes the same book by ISBN or by title and author', () => {
@@ -186,8 +190,8 @@ describe('readingSummary', () => {
 
   it('counts books added as already read in the year they were finished', () => {
     const draft = { author: 'Emily Brontë', isbn: null, isbn13: null, coverId: null, pages: 350 }
-    const heights = asFinished(createBook({ ...draft, id: 'local-1', title: 'Cumbres borrascosas' }, '2026-12-26'), { year: 2021, month: null }, 4.5)
-    const poems = asFinished(createBook({ ...draft, id: 'local-2', title: 'Poemas' }, '2026-12-26'), { year: 2025, month: 12 }, null)
+    const heights = asFinished(createBook({ ...draft, id: 'local-1', title: 'Cumbres borrascosas' }, '2026-12-26'), '2021', 4.5)
+    const poems = asFinished(createBook({ ...draft, id: 'local-2', title: 'Poemas' }, '2026-12-26'), '2025-12', null)
     const books = libraryWith({}, {}, [heights, poems])
     expect(currentlyReading(books)).toHaveLength(currentlyReading(library).length)
     expect(readingSummary(books, 2021)).toMatchObject({ pages: 350, topAuthor: { name: 'Emily Brontë', count: 1, averageRating: 4.5 } })
