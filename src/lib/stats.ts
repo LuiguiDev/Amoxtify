@@ -1,4 +1,4 @@
-import { byDate } from './library'
+import { byDate, endOf } from './library'
 import type { LibraryBook, ProgressEntry } from './types'
 
 export type Period = number | 'all'
@@ -27,8 +27,6 @@ export function finishedOn(book: LibraryBook): string | null {
 }
 
 const inYear = (date: string | null | undefined, year: number) => date?.slice(0, 4) === String(year)
-
-const endOf = (date: string) => (date.length === 4 ? `${date}-12-31` : date.length === 7 ? `${date}-31` : date)
 
 const byFinish = (a: LibraryBook, b: LibraryBook) => (finishedOn(b) ?? '').localeCompare(finishedOn(a) ?? '')
 

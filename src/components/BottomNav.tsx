@@ -28,7 +28,7 @@ export function BottomNav() {
     <nav className="glass nav" aria-label="Secciones">
       <div className="nav-bar">
         <NavItem tab="lecturas" label="Lecturas" />
-        <NavItem tab="agregar" label="Agregar" />
+        <NavItem tab="agregar" label="Añadir" />
         <NavItem tab="estadisticas" label="Estadísticas" />
       </div>
     </nav>

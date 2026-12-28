@@ -100,6 +100,13 @@ describe('reading data backup', () => {
     expect(parseBackup(serializeBackup(backup)).history).toEqual({ [book.id]: [valid] })
   })
 
+  it('keeps a saved opinion and drops one that is not text', () => {
+    const backup = createBackup({ ...emptyState, overrides: { [book.id]: { opinion: 'Me encantó' }, other: { opinion: 42, rating: 3 } as never } })
+    expect(parseBackup(serializeBackup(backup)).overrides).toEqual({ [book.id]: { opinion: 'Me encantó' }, other: { rating: 3 } })
+    expect(applyOverrides([book], backup.overrides)[0].opinion).toBe('Me encantó')
+    expect(applyOverrides([book], {})[0].opinion).toBe('')
+  })
+
   it.each(['2026-13', '2026-00', '2026-02-30', '2026-1', 'yesterday'])(
     'drops an invalid override finish date without dropping other overrides: %s',
     (dateRead) => {

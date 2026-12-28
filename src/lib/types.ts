@@ -12,6 +12,8 @@ export interface Book {
   pages: number | null
   dateRead: string | null
   dateAdded: string | null
+  /** `null`: unknown. Missing: taken from the first progress entry or `dateAdded`. Day and month are optional. */
+  dateStarted?: string | null
   shelf: Shelf
   shelfPosition: number | null
 }
@@ -27,6 +29,7 @@ export interface LibraryBook extends Book {
   currentPage: number
   history: ProgressEntry[]
   cover: string | null
+  opinion: string
 }
 
 export type BookDraft = Pick<Book, 'id' | 'title' | 'author' | 'isbn' | 'isbn13' | 'coverId' | 'pages'>
@@ -40,6 +43,7 @@ export interface BookOverride {
   currentPage?: number
   shelf?: Shelf
   dateRead?: string
+  dateStarted?: string | null
   rating?: number | null
   removed?: boolean
   title?: string
@@ -48,6 +52,7 @@ export interface BookOverride {
   isbn13?: string | null
   coverId?: number | null
   pages?: number | null
+  opinion?: string
 }
 
 export interface EditionChanges {

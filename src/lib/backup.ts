@@ -62,6 +62,7 @@ function isBook(value: unknown): value is Book {
     isNullableNumber(value.pages) &&
     (value.dateRead === null || isFinishDate(value.dateRead)) &&
     (value.dateAdded === null || isCalendarDate(value.dateAdded)) &&
+    (value.dateStarted === undefined || value.dateStarted === null || isFinishDate(value.dateStarted)) &&
     isShelf(value.shelf) &&
     isNullableNumber(value.shelfPosition)
   )
@@ -71,6 +72,7 @@ const overrideFields = {
   currentPage: isNumber,
   shelf: isShelf,
   dateRead: isFinishDate,
+  dateStarted: (value: unknown) => value === null || isFinishDate(value),
   rating: isNullableNumber,
   removed: (value: unknown) => typeof value === 'boolean',
   title: isString,
@@ -79,6 +81,7 @@ const overrideFields = {
   isbn13: isNullableString,
   coverId: isNullableNumber,
   pages: isNullableNumber,
+  opinion: isString,
 } satisfies Record<keyof BookOverride, (value: unknown) => boolean>
 
 function filterOverrides(overrides: Record<string, unknown>): Overrides {

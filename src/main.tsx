@@ -37,7 +37,6 @@ const router = createBrowserRouter([
           { index: true, element: <Navigate replace to="/lecturas" /> },
           { path: 'edicion', element: <BookScreen action="edicion" /> },
           { path: 'editar', element: <BookScreen action="editar" /> },
-          { path: 'calificar', element: <BookScreen action="calificar" /> },
           { path: 'compartir', element: <BookScreen action="compartir" /> },
         ],
       },

@@ -93,16 +93,18 @@ export function useLibrary() {
   )
 
   const addBook = useCallback(
-    (book: Book, currentPage: number, cover: string | null) => {
+    (book: Book, currentPage: number, cover: string | null, opinion = '') => {
       const entries = currentPage > 0 ? [{ date: book.dateAdded ?? todayIso(), page: currentPage }] : undefined
       commit({
         addedBooks: [...latest.current.addedBooks, book],
+        overrides: withPatch(latest.current.overrides, book.id, opinion ? { opinion } : {}),
         covers: withRecord(latest.current.covers, book.id, cover ?? undefined),
         history: withRecord(latest.current.history, book.id, entries),
       })
       return () =>
         commit({
           addedBooks: latest.current.addedBooks.filter((added) => added.id !== book.id),
+          overrides: withRecord(latest.current.overrides, book.id, undefined),
           covers: withRecord(latest.current.covers, book.id, undefined),
           history: withRecord(latest.current.history, book.id, undefined),
         })

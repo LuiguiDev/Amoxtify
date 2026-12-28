@@ -4,6 +4,7 @@ import { useApp } from '../hooks/useApp'
 import { coverColorsFor } from '../lib/covers'
 import { MAX_FAVORITES } from '../lib/profile'
 import { BookCover } from './BookCover'
+import { PlusIcon } from './PlusIcon'
 import { ProfilePhoto } from './ProfilePhoto'
 
 const EDIT_FAVORITES = { to: '/estadisticas/favoritos', state: { fromList: true } }
@@ -43,9 +44,7 @@ export function ProfileSection() {
           {Array.from({ length: MAX_FAVORITES - favorites.length }, (_, index) => (
             <li key={index}>
               <Link className="favorite-empty" aria-label="Añadir favorito" {...EDIT_FAVORITES}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                <PlusIcon />
               </Link>
             </li>
           ))}

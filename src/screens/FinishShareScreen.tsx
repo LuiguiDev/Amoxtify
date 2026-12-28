@@ -1,14 +1,10 @@
-import { useState } from 'react'
+import { Link } from 'react-router'
 import { FinishStory } from '../components/FinishStory'
 import { StoryShare } from '../components/StoryShare'
 import { normalize } from '../lib/library'
 import type { LibraryBook } from '../lib/types'
 
-const OPINION_MAX_LENGTH = 120
-
 export function FinishShareScreen({ book }: { book: LibraryBook }) {
-  const [opinion, setOpinion] = useState('')
-
   return (
     <div className="share-editor">
       <header className="screen-header">
@@ -19,22 +15,12 @@ export function FinishShareScreen({ book }: { book: LibraryBook }) {
         fileName={`termine-${normalize(book.shortTitle).replaceAll(' ', '-') || 'libro'}.png`}
         title={`Terminé de leer «${book.shortTitle}»`}
         controls={
-          <label className="field">
-            <span className="opinion-label">
-              Tu opinión (opcional)
-              <span>{opinion.length}/{OPINION_MAX_LENGTH}</span>
-            </span>
-            <textarea
-              rows={3}
-              maxLength={OPINION_MAX_LENGTH}
-              placeholder="¿Qué te pareció?"
-              value={opinion}
-              onChange={(event) => setOpinion(event.target.value)}
-            />
-          </label>
+          <Link className="btn btn--ghost" to={`/lecturas/${book.id}/editar`} state={{ fromList: true, backLabel: 'Compartir', fromShare: true }}>
+            Editar reseña
+          </Link>
         }
       >
-        {(ref) => <FinishStory ref={ref} book={book} opinion={opinion} />}
+        {(ref) => <FinishStory ref={ref} book={book} />}
       </StoryShare>
     </div>
   )

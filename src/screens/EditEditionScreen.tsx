@@ -1,7 +1,7 @@
-import { detailsFormFromBook, type BookDetailsSubmission } from '../components/bookDetails'
+import { detailsFormFromBook, editionPatch, type BookDetailsSubmission } from '../components/bookDetails'
 import { BookDetailsForm } from '../components/BookDetailsForm'
-import { useSaveError } from '../hooks/useSaveError'
-import type { BookOverride, EditionChanges, LibraryBook } from '../lib/types'
+import { RemoveBookButton } from '../components/RemoveBookButton'
+import type { EditionChanges, LibraryBook } from '../lib/types'
 
 interface Props {
   book: LibraryBook
@@ -12,18 +12,8 @@ interface Props {
 }
 
 export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: Props) {
-  const { error, attempt } = useSaveError()
-
   const save = ({ draft, currentPage, cover }: BookDetailsSubmission) => {
-    const patch: BookOverride = {}
-    if (draft.title !== book.title) patch.title = draft.title
-    if (draft.author !== book.author) patch.author = draft.author
-    if (draft.isbn !== book.isbn) patch.isbn = draft.isbn
-    if (draft.isbn13 !== book.isbn13) patch.isbn13 = draft.isbn13
-    if (draft.coverId !== book.coverId) patch.coverId = draft.coverId
-    if (draft.pages !== book.pages) patch.pages = draft.pages
-
-    onSave({ patch, currentPage, cover })
+    onSave({ patch: editionPatch(book, draft), currentPage, cover })
     onBack()
   }
 
@@ -37,22 +27,13 @@ export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: P
         initialValue={detailsFormFromBook(book)}
         authors={authors}
         cancelLabel="Cancelar"
-        submitLabel="Actualizar"
+        submitLabel="Guardar"
         showProgress={book.shelf !== 'read'}
         onCancel={onBack}
         onSubmit={save}
       />
 
-      {onRemove && (
-        <button type="button" className="btn btn--danger" onClick={() => attempt(onRemove)}>
-          Eliminar libro
-        </button>
-      )}
-      {error && (
-        <p className="status" role="alert">
-          {error}
-        </p>
-      )}
+      {onRemove && <RemoveBookButton title={book.shortTitle} onRemove={onRemove} />}
     </>
   )
 }
