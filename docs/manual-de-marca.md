@@ -45,7 +45,7 @@ Sin imagen, [`covers.ts`](../src/lib/covers.ts) asigna una pareja fondo/texto a 
 
 ### Tipografía y capitalización
 
-[`index.html`](../index.html) carga **Sentient 400/500/700** (Fontshare) e **Inter y Newsreader 400–800** (Google Fonts). `--serif: 'Sentient', 'Newsreader', serif` para exposición, libros y cifras; `--sans: 'Inter', system-ui, sans-serif` para interfaz y metadatos. Los pesos cargados no son una escala global: usa el valor del componente.
+**Sentient es la tipografía serif de Amoxtlify**: úsala en titulares, títulos de libros y cifras. [`index.html`](../index.html) carga **Sentient 400/500/700** desde Fontshare e **Inter 400–800** desde Google Fonts. `--serif: 'Sentient', 'Newsreader', serif` incluye **Newsreader solo como respaldo técnico**, no como alternativa de marca. `--sans: 'Inter', system-ui, sans-serif` se usa en interfaz y metadatos. Usa el peso definido por cada componente.
 
 | Uso | Familia | Tamaño / peso | Interlínea explícita |
 | --- | --- | --- | --- |
@@ -95,6 +95,15 @@ Los iconos de navegación son SVG **24 × 24**, sin relleno, trazo **2**, `curre
 Las portadas propias se recortan al centro en **2:3**, máximo **400 × 600 JPEG**; en edición de libro, no dentro del modal de progreso.
 
 **Un formulario de reseña, tres entradas.** [`ReadForm`](../src/components/ReadForm.tsx) usa pestañas «Reseña» y «Edición» al editar (conserva el borrador); «Ya lo leí» al añadir usa dos pasos, edición y reseña, sin una segunda fila de pestañas; «Terminado» lleva a reseña antes de compartir. Compartir no incluye inputs ni repite la opinión fuera de la imagen: «Editar reseña» abre el formulario. Las ediciones se guardan con «Guardar»; confirmar la eliminación o restauración en `Modal` con acción destructiva, mantener los botones a la vista con un título largo y mostrar errores sin borrar lo escrito.
+
+### Consistencia de espaciados: un ritmo, no una retícula fija
+
+En [`src/index.css`](../src/index.css), el **59.5%** del espaciado de la app es múltiplo de 4 px (91/153) y el **25.5%** es múltiplo de 8 px (39/153). En las historias, el **77.3%** es múltiplo de 4 px (51/66). La medición cuenta apariciones de valores literales en píxeles distintos de cero en `padding`, `margin` y `gap`, sin radios ni números dentro de expresiones fluidas.
+
+- **Dónde coincide:** **24 px** para la estructura de `.screen` y los laterales de `.nav-bar`; **12 px** para separar acciones y otros elementos (30 apariciones en el espaciado de la app); también se repiten **8, 16 y 20 px**.
+- **Dónde varía:** **14 px** (16 apariciones; por ejemplo `.read-card-summary`), **18 px** en `.card` y `.profile`, **10 px** en `.favorites`, **6 px** en `.screen-header` y **22 px** en `.modal-body`.
+
+Para nuevas maquetas, toma **24 / 16 / 12 / 8 px** como punto de partida, reutiliza el valor del componente existente y documenta las excepciones; no uniformes medidas por fuerza.
 
 ## 4. Historias exportables y Open Graph
 
