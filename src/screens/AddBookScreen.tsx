@@ -135,7 +135,7 @@ export function AddBookScreen() {
           )}
 
           {results && results.length > 0 && (
-            <ul className="results" aria-busy={pending}>
+            <ul className="results add-results" aria-busy={pending}>
               {results.map((candidate) => {
                 const alreadyReading = app.reading.some((book) => isSameBook(book, candidate))
                 const alreadyRead = app.read.some((book) => isSameBook(book, candidate))
