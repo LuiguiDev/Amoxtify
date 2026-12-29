@@ -135,12 +135,12 @@ export function AddBookScreen() {
           )}
 
           {results && results.length > 0 && (
-            <ul className="results" aria-busy={pending}>
+            <ul className="results search-results" aria-busy={pending}>
               {results.map((candidate) => {
                 const alreadyReading = app.reading.some((book) => isSameBook(book, candidate))
                 const alreadyRead = app.read.some((book) => isSameBook(book, candidate))
                 return (
-                  <li key={candidate.key}>
+                  <li key={candidate.key} className="glass result-card">
                     <button type="button" className="result" disabled={alreadyReading} onClick={() => select(candidate)}>
                       <span aria-hidden>
                         <BookCover book={{ ...candidate, id: candidate.key, shortTitle: shortTitle(candidate.title) }} size="thumb" photo />

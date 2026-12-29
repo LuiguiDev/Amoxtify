@@ -1347,6 +1347,23 @@ select:focus-visible,
   opacity: 0.6;
 }
 
+.search-results {
+  margin: -8px 0 0;
+  gap: 10px;
+}
+
+.result-card {
+  flex-shrink: 0;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+}
+
+.result-card > .result {
+  padding: 12px 14px 12px 12px;
+  border-radius: inherit;
+}
+
 .result {
   display: flex;
   align-items: center;
