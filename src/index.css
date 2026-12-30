@@ -88,6 +88,32 @@ select:focus-visible,
   z-index: -1;
 }
 
+.app-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: #05070f;
+  background-image: var(--noise-bg),
+    radial-gradient(ellipse 95% 18% at 72% 106%, rgba(255, 215, 160, 0.14) 0%, rgba(247, 161, 196, 0.1) 36%, rgba(185, 165, 232, 0.06) 66%, rgba(185, 165, 232, 0) 100%),
+    radial-gradient(ellipse 90% 38% at 108% 82%, rgba(69, 96, 207, 0.28) 0%, rgba(45, 70, 185, 0.12) 48%, rgba(45, 70, 185, 0) 100%),
+    radial-gradient(ellipse 115% 24% at -10% 94%, rgba(45, 70, 185, 0.24) 0%, rgba(45, 70, 185, 0) 60%),
+    linear-gradient(180deg, #04060e 0%, #070c20 45%, #0a1438 100%);
+  background-blend-mode: overlay, normal, normal, normal, normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.app-bg:has(+ .add-screen .results)::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg::after {
+    transition: none;
+  }
+}
+
 .gt {
   background-image: var(--noise-tx), var(--fill);
   -webkit-background-clip: text, text;

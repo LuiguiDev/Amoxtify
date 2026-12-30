@@ -114,7 +114,7 @@ export function AddBookScreen() {
   const select = (draft: Omit<BookDraft, 'id'>) => navigate('detalles', { state: { draft, finished: state?.finished } })
 
   return (
-    <main className={details ? 'screen add-details' : 'screen'}>
+    <main className={details ? 'screen add-screen add-details' : 'screen add-screen'}>
       {details && <BackLink label={state?.step === 'resena' ? 'Edición' : 'Buscar'} onClick={() => (state?.draft || state?.step ? navigate(-1) : navigate('/agregar', { replace: true }))} />}
       {searching && (
         <header className="screen-header">
