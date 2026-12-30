@@ -111,9 +111,26 @@ select:focus-visible,
    vertical percentages are those of .bg divided by 1.5. */
 .app-bg > .app-bg-glow {
   bottom: -50%;
-  background-image: radial-gradient(ellipse 95% 20% at 72% 69.333%, #ffd7a0 0%, #f7a1c4 32%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%);
   transform-origin: 72% 69.333%;
   transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-bg-glow::before,
+.app-bg-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-bg-glow::before {
+  background-image: radial-gradient(ellipse 95% 20% at 72% 69.333%, #ffd7a0 0%, #f7a1c4 32%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%);
+}
+
+/* The light blue right above the pink, which takes its place when the glow sinks. */
+.app-bg-glow::after {
+  background-image: radial-gradient(ellipse 120% 20% at 72% 69.333%, #7c93e8 0%, rgba(98, 122, 220, 0.8) 30%, rgba(69, 96, 207, 0.4) 60%, rgba(69, 96, 207, 0.12) 82%, rgba(69, 96, 207, 0) 100%);
+  opacity: 0;
 }
 
 .app-bg-grain {
@@ -125,10 +142,18 @@ select:focus-visible,
   opacity: 1;
 }
 
-/* Sunk and flattened until only a pink edge shows over the bottom navigation: the gradient center lands
+/* Sunk and flattened until only a light blue edge shows over the bottom navigation: the gradient center lands
    65px above the bottom, just under the top of the 70px bar, also while the browser toolbar shortens the viewport. */
 .app-bg:has(+ .add-screen .results) .app-bg-glow {
-  transform: translateY(calc(-2.667% - 65px - env(safe-area-inset-bottom) - (100lvh - 100dvh))) scaleY(0.13);
+  transform: translateY(calc(-2.667% - 65px - env(safe-area-inset-bottom) - (100lvh - 100dvh))) scaleY(0.3);
+}
+
+.app-bg:has(+ .add-screen .results) .app-bg-glow::before {
+  opacity: 0;
+}
+
+.app-bg:has(+ .add-screen .results) .app-bg-glow::after {
+  opacity: 1;
 }
 
 .app-bg:has(+ .book-screen) .app-bg-dim {
@@ -139,13 +164,15 @@ select:focus-visible,
   transition: none;
 }
 
-.app-bg:has(+ .book-screen) .app-bg-glow {
+.app-bg:has(+ .book-screen) .app-bg-glow::before {
   background-image: radial-gradient(ellipse 100% 10.667% at 70% 69.333%, #ffd7a0 0%, #f7a1c4 34%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app-bg > .app-bg-dim,
-  .app-bg > .app-bg-glow {
+  .app-bg > .app-bg-glow,
+  .app-bg-glow::before,
+  .app-bg-glow::after {
     transition: none;
   }
 }
