@@ -36,8 +36,7 @@ export function EditReadScreen({ book, authors, colors, title = 'Editar lectura'
         authors={authors}
         colors={colors}
         submitLabel={submitLabel}
-        secondaryLabel="Cancelar"
-        onSecondary={onCancel}
+        onCancel={onCancel}
         onSubmit={({ draft, currentPage, cover }, review) => {
           const { dateStarted, dateRead } = reviewDates(review, today)
           onSave({

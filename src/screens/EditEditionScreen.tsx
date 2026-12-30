@@ -19,17 +19,11 @@ export function EditEditionScreen({ book, authors, onBack, onSave, onRemove }: P
 
   return (
     <>
-      <header className="screen-header">
-        <h1 className="display gt gt--light">Editar edición</h1>
-      </header>
-
       <BookDetailsForm
         initialValue={detailsFormFromBook(book)}
         authors={authors}
-        cancelLabel="Cancelar"
-        submitLabel="Guardar"
+        submitLabel="Actualizar"
         showProgress={book.shelf !== 'read'}
-        onCancel={onBack}
         onSubmit={save}
       />
 

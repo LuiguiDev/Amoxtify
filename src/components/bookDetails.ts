@@ -5,6 +5,8 @@ import type { BookDraft, BookOverride, LibraryBook } from '../lib/types'
 export interface BookDetailsFormValue extends Omit<BookDraft, 'pages'> {
   pages: string
   currentPage: string
+  /** The ISBN as typed; `isbn` and `isbn13` hold it once it is complete. */
+  isbnText: string
   cover: string | null
 }
 
@@ -15,7 +17,7 @@ export interface BookDetailsSubmission {
 }
 
 export function detailsFormFromDraft(draft: BookDraft): BookDetailsFormValue {
-  return { ...draft, pages: draft.pages ? String(draft.pages) : '', currentPage: '', cover: null }
+  return { ...draft, pages: draft.pages ? String(draft.pages) : '', currentPage: '', isbnText: draft.isbn13 ?? draft.isbn ?? '', cover: null }
 }
 
 export function detailsFormFromBook(book: LibraryBook): BookDetailsFormValue {
@@ -28,6 +30,7 @@ export function detailsFormFromBook(book: LibraryBook): BookDetailsFormValue {
     coverId: book.coverId,
     pages: book.pages ? String(book.pages) : '',
     currentPage: book.currentPage ? String(book.currentPage) : '',
+    isbnText: book.isbn13 ?? book.isbn ?? '',
     cover: book.cover,
   }
 }
@@ -35,6 +38,11 @@ export function detailsFormFromBook(book: LibraryBook): BookDetailsFormValue {
 export function positiveInt(value: string): number | null {
   const n = Number.parseInt(value, 10)
   return n > 0 ? n : null
+}
+
+export function parseIsbn(text: string): Pick<BookDraft, 'isbn' | 'isbn13'> {
+  const isbn = text.replace(/[\s-]/g, '').toUpperCase()
+  return { isbn: /^\d{9}[\dX]$/.test(isbn) ? isbn : null, isbn13: /^\d{13}$/.test(isbn) ? isbn : null }
 }
 
 export function submissionFromForm(form: BookDetailsFormValue, authors: string[]): BookDetailsSubmission {

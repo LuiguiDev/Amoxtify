@@ -6,15 +6,13 @@ import { BookDetailsFields } from './BookDetailsFields'
 interface Props {
   initialValue: BookDetailsFormValue
   authors: string[]
-  cancelLabel: string
   submitLabel: string
   showProgress?: boolean
   children?: ReactNode
-  onCancel: () => void
   onSubmit: (submission: BookDetailsSubmission) => void
 }
 
-export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabel, showProgress = true, children, onCancel, onSubmit }: Props) {
+export function BookDetailsForm({ initialValue, authors, submitLabel, showProgress = true, children, onSubmit }: Props) {
   const [form, setForm] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
 
@@ -44,9 +42,6 @@ export function BookDetailsForm({ initialValue, authors, cancelLabel, submitLabe
         </p>
       )}
       <div className="btn-row">
-        <button type="button" className="btn btn--muted" onClick={onCancel}>
-          {cancelLabel}
-        </button>
         <button type="submit" className="btn btn--solid" disabled={!form.title.trim()}>
           {submitLabel}
         </button>

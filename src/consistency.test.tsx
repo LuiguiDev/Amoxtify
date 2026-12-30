@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BottomNav } from './components/BottomNav'
 import { HistoryEditor } from './components/HistoryEditor'
 import { ProfileSection } from './components/ProfileSection'
@@ -13,6 +13,8 @@ import { AddBookScreen, AddBookDetailsScreen } from './screens/AddBookScreen'
 import { EditEditionScreen } from './screens/EditEditionScreen'
 import { EditProfileScreen } from './screens/EditProfileScreen'
 import { FavoritesScreen } from './screens/FavoritesScreen'
+
+vi.mock('virtual:pwa-register/react', () => ({ useRegisterSW: () => undefined }))
 
 const shelf: LibraryBook[] = TEST_BOOKS.map((book) => ({ ...book, currentPage: 0, history: [], cover: null, opinion: '' }))
 const unrated: LibraryBook = { ...shelf[0], shelf: 'read', rating: null, dateRead: '2026-03-10' }
@@ -34,9 +36,9 @@ const app = {
 const render = (element: ReactElement) => renderToStaticMarkup(<MemoryRouter>{element}</MemoryRouter>)
 
 /** Renders a screen that reads the app state from the outlet context. */
-const renderScreen = (path: string, element: ReactElement, child?: ReactElement) =>
+const renderScreen = (path: string, element: ReactElement, child?: ReactElement, state?: unknown) =>
   renderToStaticMarkup(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <Routes>
         <Route element={<Outlet context={app} />}>
           <Route path={path.split('/').slice(0, 2).join('/')} element={element}>
@@ -52,18 +54,26 @@ const button = (html: string, label: string) => buttons(html).find((candidate) =
 
 describe('consistencia entre pantallas', () => {
   it('«Cancelar» usa el mismo estilo gris en todas las pantallas de edición', () => {
-    const screens = [
-      render(<EditEditionScreen book={shelf[0]} authors={[]} onBack={noop} onSave={noop} />),
-      renderScreen('/perfil', <EditProfileScreen />),
-      renderScreen('/favoritos', <FavoritesScreen />),
-    ]
+    const screens = [renderScreen('/perfil', <EditProfileScreen />), renderScreen('/favoritos', <FavoritesScreen />)]
     for (const html of screens) expect(button(html, 'Cancelar')).toBe('btn btn--muted')
   })
 
-  it('editar un libro siempre guarda con «Guardar»', () => {
-    const html = render(<EditEditionScreen book={shelf[0]} authors={[]} onBack={noop} onSave={noop} />)
-    expect(button(html, 'Guardar')).toBe('btn btn--solid')
-    expect(html).not.toContain('Actualizar')
+  it('los datos del libro tienen una sola acción principal: «Añadir» al añadir y «Actualizar» en «Editar edición»', () => {
+    const adding = renderScreen('/agregar/detalles', <AddBookScreen />, <AddBookDetailsScreen />, { draft: shelf[0] })
+    const editing = render(<EditEditionScreen book={shelf[0]} authors={[]} onBack={noop} onSave={noop} />)
+    expect(button(adding, 'Añadir')).toBe('btn btn--solid')
+    expect(button(editing, 'Actualizar')).toBe('btn btn--solid')
+    for (const html of [adding, editing]) {
+      expect(html.match(/btn--solid/g)).toHaveLength(1)
+      expect(html).not.toContain('Cancelar')
+      expect(html.match(/<h1/g)).toHaveLength(1)
+    }
+  })
+
+  it('«Más datos» empieza cerrado, salvo si falta el título', () => {
+    const more = (state?: unknown) => renderScreen('/agregar/detalles', <AddBookScreen />, <AddBookDetailsScreen />, state).match(/aria-expanded="(\w+)"/)?.[1]
+    expect(more({ draft: shelf[0] })).toBe('false')
+    expect(more()).toBe('true')
   })
 
   it('la acción de sumar algo se llama «Añadir», nunca «Agregar»', () => {
@@ -72,15 +82,13 @@ describe('consistencia entre pantallas', () => {
     expect(html).not.toContain('Agregar')
   })
 
-  it('volver se llama «Atrás» y los detalles del libro tienen flecha de regreso y «Cancelar»', () => {
+  it('volver se llama «Atrás» y los detalles del libro tienen flecha de regreso', () => {
     const history = render(<HistoryEditor book={{ history: [], pages: 100 }} onChange={() => true} onDone={noop} />)
     expect(button(history, 'Atrás')).toBe('btn btn--muted')
     expect(history).not.toContain('Volver')
 
     const details = renderScreen('/agregar/detalles', <AddBookScreen />, <AddBookDetailsScreen />)
     expect(details).toContain('class="back-link"')
-    expect(button(details, 'Cancelar')).toBe('btn btn--muted')
-    expect(button(details, 'Añadir')).toBe('btn btn--solid')
   })
 
   it('los espacios vacíos de favoritos muestran «+» en Estadísticas y en Favoritos', () => {

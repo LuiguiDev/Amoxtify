@@ -43,7 +43,7 @@ export function AddBookDetailsScreen() {
         review={finished}
         steps
         intro={
-          <div className="segmented" role="group" aria-label="Estado de lectura">
+          <div className="segmented segmented--soft" role="group" aria-label="Estado de lectura">
             <button type="button" aria-pressed={!finished} onClick={() => setFinished(false)}>
               Leyendo
             </button>
@@ -56,8 +56,6 @@ export function AddBookDetailsScreen() {
         initialReview={initialReview}
         authors={authors}
         submitLabel="Añadir"
-        secondaryLabel="Cancelar"
-        onSecondary={() => (state?.draft ? navigate(-1) : navigate('/agregar', { replace: true }))}
         onSubmit={({ draft, currentPage, cover }, review) => {
           const started = createBook(draft)
           const { dateStarted, dateRead } = reviewDates(review, todayIso())
@@ -116,13 +114,15 @@ export function AddBookScreen() {
   const select = (draft: Omit<BookDraft, 'id'>) => navigate('detalles', { state: { draft, finished: state?.finished } })
 
   return (
-    <main className="screen">
+    <main className={details ? 'screen add-details' : 'screen'}>
       {details && <BackLink label={state?.step === 'resena' ? 'Edición' : 'Buscar'} onClick={() => (state?.draft || state?.step ? navigate(-1) : navigate('/agregar', { replace: true }))} />}
-      <header className="screen-header">
-        <p className="eyebrow">Añadir lectura</p>
-        <h1 className="display gt gt--light">{searching ? '¿Qué libro quieres añadir?' : 'Detalles del libro'}</h1>
-        {searching && <p className="subtitle">Busca por título, autor o ISBN en Open Library.</p>}
-      </header>
+      {searching && (
+        <header className="screen-header">
+          <p className="eyebrow">Añadir lectura</p>
+          <h1 className="display gt gt--light">¿Qué libro quieres añadir?</h1>
+          <p className="subtitle">Busca por título, autor o ISBN en Open Library.</p>
+        </header>
+      )}
 
       {details ?? (
         <>

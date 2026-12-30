@@ -23,19 +23,19 @@ interface Props {
   initialReview: ReviewValue
   authors: string[]
   colors?: CoverColors
-  /** Without a review the form is only the edition, with "Página actual". */
+  /** Without a review the form is only the edition, with "Voy en la página". */
   review: boolean
   /** Edition first, then the review as a second step ("Siguiente"), instead of tabs. */
   steps?: boolean
   /** Shown above the edition while `steps`. */
   intro?: ReactNode
   submitLabel: string
-  secondaryLabel: string
-  onSecondary: () => void
+  /** Without it there is no "Cancelar": the back link of the screen already does the same. */
+  onCancel?: () => void
   onSubmit: (submission: BookDetailsSubmission, review: ReviewValue) => void
 }
 
-export function ReadForm({ initialEdition, initialReview, authors, colors, review, steps = false, intro, submitLabel, secondaryLabel, onSecondary, onSubmit }: Props) {
+export function ReadForm({ initialEdition, initialReview, authors, colors, review, steps = false, intro, submitLabel, onCancel, onSubmit }: Props) {
   const [tab, setTab] = useState<Tab>(!steps && initialEdition.title.trim() ? 'resena' : 'edicion')
   const { error, attempt } = useSaveError()
   const [formError, setFormError] = useState<string | null>(null)
@@ -46,6 +46,8 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
   const navigate = useNavigate()
   const step: Tab = location.state?.step === 'resena' && edition.title.trim() ? 'resena' : 'edicion'
   const shown = review ? (steps ? step : tab) : 'edicion'
+  const reviewStep = steps && shown === 'resena'
+  const Heading = steps ? 'h1' : 'h2'
   const today = todayIso()
   const { days } = readingSpan({ history: [], dateAdded: null, ...reviewDates(reviewValue, today) })
 
@@ -107,7 +109,7 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
             <div className="book-header">
               <BookCover book={{ ...edition, shortTitle: shortTitle(edition.title) }} colors={colors} size="card" photo />
               <header className="screen-header">
-                <h2 className="book-title">{shortTitle(edition.title)}</h2>
+                <Heading className="book-title">{shortTitle(edition.title)}</Heading>
                 <p className="subtitle">{edition.author.trim() || 'Autor desconocido'}</p>
               </header>
             </div>
@@ -126,6 +128,7 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
           <BookDetailsFields
             value={edition}
             authors={authors}
+            heading={Heading}
             showProgress={!review}
             onChange={(changes) => setEdition((current) => ({ ...current, ...changes }))}
             onError={setFormError}
@@ -139,17 +142,19 @@ export function ReadForm({ initialEdition, initialReview, authors, colors, revie
         )}
 
         <div className="btn-row">
-          <button
-            type="button"
-            className="btn btn--muted"
-            onClick={() => {
-              setFormError(null)
-              if (steps && shown === 'resena') navigate(-1)
-              else attempt(onSecondary)
-            }}
-          >
-            {steps && shown === 'resena' ? 'Atrás' : secondaryLabel}
-          </button>
+          {(reviewStep || onCancel) && (
+            <button
+              type="button"
+              className="btn btn--muted"
+              onClick={() => {
+                setFormError(null)
+                if (reviewStep) navigate(-1)
+                else if (onCancel) attempt(onCancel)
+              }}
+            >
+              {reviewStep ? 'Atrás' : 'Cancelar'}
+            </button>
+          )}
           <button type="submit" className="btn btn--solid" disabled={!review && !edition.title.trim()}>
             {review && steps && shown === 'edicion' ? 'Siguiente' : submitLabel}
           </button>
