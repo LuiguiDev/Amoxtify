@@ -15,7 +15,11 @@ export default function App() {
 
   return (
     <>
-      <div className="app-bg bg" aria-hidden />
+      <div className="app-bg" aria-hidden>
+        <div className="app-bg-dim" />
+        <div className="app-bg-glow" />
+        <div className="app-bg-grain" />
+      </div>
       {app.isNew ? <WelcomeScreen onStart={app.start} onImported={app.setToast} /> : <Outlet context={app} />}
       <ScrollRestoration />
     </>
