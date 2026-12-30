@@ -70,8 +70,7 @@ select:focus-visible,
   background-blend-mode: overlay, normal, normal, normal, normal, normal;
 }
 
-.bg--calm,
-.app-bg:has(+ .book-screen) {
+.bg--calm {
   background-image: var(--noise-bg),
     radial-gradient(ellipse 100% 16% at 70% 104%, #ffd7a0 0%, #f7a1c4 34%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%),
     radial-gradient(ellipse 95% 30% at 108% 80%, #3a56c6 0%, rgba(58, 86, 198, 0.55) 50%, rgba(58, 86, 198, 0) 100%),
@@ -80,36 +79,73 @@ select:focus-visible,
   background-blend-mode: overlay, normal, normal, normal, normal;
 }
 
+/* App background: the layers of .bg split apart, so the glow can move under a still grain. Keep both in sync. */
+
 .app-bg {
   position: fixed;
   inset: 0 0 auto;
   height: 100vh;
   height: 100lvh;
   z-index: -1;
+  overflow: hidden;
+  background-image: radial-gradient(ellipse 90% 42% at 108% 80%, #7c93e8 0%, #4560cf 42%, rgba(69, 96, 207, 0) 100%),
+    radial-gradient(ellipse 120% 28% at -10% 93%, #3f5bcb 0%, rgba(45, 70, 185, 0.7) 40%, rgba(45, 70, 185, 0) 100%),
+    radial-gradient(ellipse 100% 40% at 100% 55%, rgba(34, 56, 160, 0.8) 0%, rgba(34, 56, 160, 0) 100%),
+    linear-gradient(180deg, #04060e 0%, #070c20 40%, #0a1438 100%);
 }
 
-.app-bg::after {
-  content: '';
+.app-bg > * {
   position: absolute;
   inset: 0;
-  background-color: #05070f;
-  background-image: var(--noise-bg),
-    radial-gradient(ellipse 95% 18% at 72% 106%, rgba(255, 215, 160, 0.14) 0%, rgba(247, 161, 196, 0.1) 36%, rgba(185, 165, 232, 0.06) 66%, rgba(185, 165, 232, 0) 100%),
-    radial-gradient(ellipse 90% 38% at 108% 82%, rgba(69, 96, 207, 0.28) 0%, rgba(45, 70, 185, 0.12) 48%, rgba(45, 70, 185, 0) 100%),
-    radial-gradient(ellipse 115% 24% at -10% 94%, rgba(45, 70, 185, 0.24) 0%, rgba(45, 70, 185, 0) 60%),
-    linear-gradient(180deg, #04060e 0%, #070c20 45%, #0a1438 100%);
-  background-blend-mode: overlay, normal, normal, normal, normal;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
 }
 
-.app-bg:has(+ .add-screen .results)::after {
+.app-bg-dim {
+  background-image: radial-gradient(ellipse 90% 38% at 108% 82%, rgba(69, 96, 207, 0.28) 0%, rgba(45, 70, 185, 0.12) 48%, rgba(45, 70, 185, 0) 100%),
+    radial-gradient(ellipse 115% 24% at -10% 94%, rgba(45, 70, 185, 0.24) 0%, rgba(45, 70, 185, 0) 60%),
+    linear-gradient(180deg, #04060e 0%, #070c20 45%, #0a1438 100%);
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Half a screen taller than the background, so the glow keeps its lower half when it moves up behind the bar:
+   vertical percentages are those of .bg divided by 1.5. */
+.app-bg > .app-bg-glow {
+  bottom: -50%;
+  background-image: radial-gradient(ellipse 95% 20% at 72% 69.333%, #ffd7a0 0%, #f7a1c4 32%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%);
+  transform-origin: 72% 69.333%;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-bg-grain {
+  background-image: var(--noise-bg);
+  mix-blend-mode: overlay;
+}
+
+.app-bg:has(+ .add-screen .results) .app-bg-dim {
   opacity: 1;
 }
 
+/* Sunk and flattened until only a pink edge shows over the bottom navigation: the gradient center lands
+   65px above the bottom, just under the top of the 70px bar, also while the browser toolbar shortens the viewport. */
+.app-bg:has(+ .add-screen .results) .app-bg-glow {
+  transform: translateY(calc(-2.667% - 65px - env(safe-area-inset-bottom) - (100lvh - 100dvh))) scaleY(0.13);
+}
+
+.app-bg:has(+ .book-screen) .app-bg-dim {
+  background-image: radial-gradient(ellipse 95% 30% at 108% 80%, #3a56c6 0%, rgba(58, 86, 198, 0.55) 50%, rgba(58, 86, 198, 0) 100%),
+    radial-gradient(ellipse 110% 22% at -10% 94%, #3a56c6 0%, rgba(45, 70, 185, 0.6) 45%, rgba(45, 70, 185, 0) 100%),
+    linear-gradient(180deg, #04060e 0%, #070c20 45%, #0b1640 100%);
+  opacity: 1;
+  transition: none;
+}
+
+.app-bg:has(+ .book-screen) .app-bg-glow {
+  background-image: radial-gradient(ellipse 100% 10.667% at 70% 69.333%, #ffd7a0 0%, #f7a1c4 34%, #b9a5e8 62%, rgba(185, 165, 232, 0) 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .app-bg::after {
+  .app-bg > .app-bg-dim,
+  .app-bg > .app-bg-glow {
     transition: none;
   }
 }
